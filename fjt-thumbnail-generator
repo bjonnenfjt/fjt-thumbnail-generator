@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FJT.thumb – Fjordenes Tidende</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,700&family=Source+Sans+3:wght@400;500&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:Barlow,system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  display:flex;
+  flex-direction:column;
+}
+.topbar{
+  height:52px;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 20px;
+  background:#111;
+  color:#fff;
+}
+.app{
+  flex:1;
+  min-height:0;
+  display:grid;
+  grid-template-columns:320px 1fr;
+  overflow:hidden;
+}
+.sidebar{
+  overflow-y:auto;
+  overflow-x:hidden;
+  border-right:1px solid var(--line);
+  background:var(--panel);
+}
+.stage{
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  min-height:0;
+}
+
+
+
+
+.exportbar{
+  height:72px;
+  min-height:72px;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  border-top:1px solid var(--line);
+  background:rgba(239,237,233,.9);
+  backdrop-filter:blur(12px);
+}
+@media(max-width:700px){
+  .app{grid-template-columns:1fr;}
+  body{overflow:auto;}
+}
+
+
+.preview-shell{
+  flex:1;
+  min-height:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:28px;
+  overflow:hidden;
+}
+
+
+
+
+.canvas-card{
+  position:relative;
+  border-radius:8px;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  cursor:grab;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.canvas-card:active{cursor:grabbing;}
+#previewCanvas{
+  display:block;
+  width:auto;
+  height:auto;
+  max-width:min(72vh, 720px);
+  max-height:calc(100vh - 160px);
+  image-rendering:high-quality;
+}
+:root{
+  --bg:#efede9;--panel:#fbfaf8;--panel2:#ffffff;
+  --text:#151515;--muted:#8d8a84;--line:#e5e1da;
+  --acc:#d42b2b;--acc-soft:rgba(212,43,43,.10);
+  --shadow:0 24px 70px rgba(0,0,0,.16);--r:16px;
+}
+
+button,input,textarea,select{font:inherit;}
+button{cursor:pointer;}
+
+.brand{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;}
+.brand em{color:var(--acc);font-style:normal;}
+.brand small{font:600 11px Barlow,sans-serif;color:#666;margin-left:8px;}
+.topbar-center{display:flex;gap:3px;background:rgba(255,255,255,.08);border-radius:999px;padding:4px;}
+.mode-btn{border:0;background:none;color:rgba(255,255,255,.45);border-radius:999px;padding:6px 16px;font-size:12px;font-weight:700;letter-spacing:.04em;transition:.15s;}
+.mode-btn.active{background:#fff;color:#111;}
+.topbar-right{display:flex;gap:8px;}
+.ghost{border:1px solid rgba(255,255,255,.15);background:none;color:#ccc;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;transition:.15s;}
+.ghost:hover{border-color:rgba(255,255,255,.4);color:#fff;}
+.dl-btn{background:var(--acc);border:0;color:#fff;border-radius:999px;padding:7px 18px;font-size:12px;font-weight:700;transition:.15s;}
+.dl-btn:hover{background:#b82424;}
+
+.sidebar::-webkit-scrollbar{width:3px;}
+.sidebar::-webkit-scrollbar-thumb{background:#ddd;border-radius:2px;}
+.sidebar-inner{padding:28px;padding-bottom:32px;display:flex;flex-direction:column;gap:10px;}
+
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:28px;}
+.card-title{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.05em;font-size:15px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.step-n{width:22px;height:22px;border-radius:50%;background:#111;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+.upload{border:2px dashed #ddd6cc;background:#faf8f4;border-radius:12px;padding:20px 14px;text-align:center;position:relative;cursor:pointer;transition:.2s;}
+.upload:hover{border-color:var(--acc);background:var(--acc-soft);}
+.upload input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.upload strong{display:block;font-size:13px;margin-bottom:3px;}
+.upload span{font-size:11px;color:#aaa;}
+.upload.has-img{border-color:#34a853;background:#f0fdf4;}
+
+.field{display:flex;flex-direction:column;gap:5px;margin-top:10px;}
+.fl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#aaa;}
+input[type=text],input[type=url],textarea,select{width:100%;border:1.5px solid #e8e4dc;border-radius:10px;padding:9px 11px;background:#fff;color:#111;outline:none;transition:.15s;}
+textarea{min-height:72px;resize:none;line-height:1.4;}
+input:focus,textarea:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft);}
+.url-row{display:flex;gap:6px;}
+.url-row input{flex:1;}
+.url-btn{border:1.5px solid #e8e4dc;background:#fff;border-radius:10px;padding:0 14px;font-size:12px;font-weight:700;color:#555;transition:.15s;white-space:nowrap;}
+.url-btn:hover{border-color:#111;color:#111;}
+.url-error{font-size:11px;color:#c0392b;margin-top:4px;display:none;}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{border:1.5px solid #ddd8cf;background:#fff;border-radius:999px;padding:6px 13px;font-size:12px;font-weight:700;color:#6f675f;transition:.15s;}
+.chip:hover{border-color:#888;}
+.chip.active{background:#111;color:#fff;border-color:#111;}
+.chip.acc-active{background:var(--acc);color:#fff;border-color:var(--acc);}
+
+.logo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.lv{border:1.5px solid var(--line);border-radius:10px;padding:8px 4px 6px;text-align:center;cursor:pointer;transition:.15s;background:#fff;}
+.lv:hover{border-color:#888;}
+.lv.active{border-color:#111;box-shadow:0 0 0 2px #111;}
+.lv img{width:32px;height:32px;object-fit:contain;display:block;margin:0 auto;}
+.lv img.dk{background:#1a1714;border-radius:3px;padding:3px;}
+.lv-lbl{font-size:9px;color:#999;margin-top:3px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;}
+.lv.active .lv-lbl{color:#111;}
+
+.w-row{display:flex;gap:6px;}
+.w-btn{flex:1;border:1.5px solid #e8e4dc;background:#fff;border-radius:10px;padding:8px;font-size:12px;font-weight:700;color:#666;transition:.15s;text-align:center;}
+.w-btn.active{background:#111;color:#fff;border-color:#111;}
+.w-btn.bold{font-weight:800;}
+
+.tog-row{display:flex;align-items:center;justify-content:space-between;}
+.tog-lbl{font-size:12px;color:#555;font-weight:500;}
+.tog{position:relative;width:36px;height:20px;cursor:pointer;display:inline-block;flex-shrink:0;}
+.tog input{opacity:0;width:0;height:0;position:absolute;}
+.tog-t{position:absolute;inset:0;background:#ddd;border-radius:10px;transition:.2s;}
+.tog input:checked+.tog-t{background:#111;}
+.tog-k{position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.tog input:checked~.tog-k{left:18px;}
+
+.sl-row{display:flex;align-items:center;gap:8px;}
+input[type=range]{flex:1;accent-color:#111;height:3px;}
+.sl-val{font-size:11px;font-weight:700;color:#888;min-width:34px;text-align:right;}
+
+.adv summary{list-style:none;font-size:12px;font-weight:700;color:#aaa;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:2px 0;}
+.adv summary::-webkit-details-marker{display:none;}
+.adv summary:after{content:'+';font-size:16px;color:#ccc;}
+.adv[open] summary:after{content:'−';}
+.adv-body{padding-top:12px;display:flex;flex-direction:column;gap:12px;}
+
+.fmt-pills{display:flex;gap:6px;}
+.fmt-pill{flex:1;border:1.5px solid #e8e4dc;background:#fff;border-radius:10px;padding:8px 4px;font-size:11px;font-weight:700;color:#777;text-align:center;transition:.15s;}
+.fmt-pill.active{background:#111;color:#fff;border-color:#111;}
+
+.color-btn{display:flex;align-items:center;gap:8px;border:1.5px solid #e8e4dc;background:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:600;color:#555;transition:.15s;width:100%;}
+.color-btn:hover{border-color:#888;}
+.cdot{width:16px;height:16px;border-radius:50%;flex-shrink:0;border:1px solid rgba(0,0,0,.08);}
+.cpopup{background:#fff;border:1.5px solid var(--line);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.12);z-index:999;padding:12px;width:196px;}
+.cpopup-grid{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
+.cpsw{width:26px;height:26px;border-radius:6px;cursor:pointer;border:2px solid transparent;transition:.1s;}
+.cpsw:hover{transform:scale(1.1);}
+.cpsw.on{border-color:#111;}
+.cpfoot{display:flex;align-items:center;gap:8px;border-top:1px solid #f0f0ee;padding-top:10px;}
+.cpfoot label{font-size:10px;color:#aaa;font-weight:700;text-transform:uppercase;}
+
+.emoji-wrap{display:flex;gap:6px;align-items:flex-start;}
+.emoji-wrap textarea{flex:1;}
+.emoji-btn{width:38px;height:38px;border:1.5px solid #e8e4dc;background:#fff;border-radius:10px;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.15s;}
+.emoji-btn:hover{border-color:#888;}
+
+
+
+
+.crop-hint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.35);color:#fff;font-size:12px;font-weight:700;gap:5px;opacity:0;transition:.2s;pointer-events:none;border-radius:8px;}
+.canvas-card:hover .crop-hint.visible{opacity:1;}
+.crop-sub{font-size:10px;font-weight:400;color:rgba(255,255,255,.65);}
+
+.export-secondary{border:1.5px solid #ddd8cf;background:#fff;color:#111;border-radius:12px;padding:12px 22px;font-size:13px;font-weight:700;transition:.15s;}
+.export-secondary:hover{border-color:#111;}
+.export-primary{background:#111;color:#fff;border:0;border-radius:12px;padding:12px 28px;font-size:13px;font-weight:700;transition:.15s;}
+.export-primary:hover{background:var(--acc);}
+.fmt-info{font-size:11px;color:#aaa;margin-left:4px;}
+.zoom-row{display:flex;align-items:center;gap:5px;font-size:11px;color:#999;}
+.zoom-row input[type=range]{width:80px;}
+.crop-controls{display:flex;align-items:center;gap:10px;flex-shrink:0;justify-content:center;padding:6px 0;}
+.crop-btn{border:1.5px solid #ddd;background:#fff;color:#555;border-radius:8px;padding:5px 12px;font-size:11px;font-weight:700;}
+
+.hist-thumb{cursor:pointer;border-radius:8px;overflow:hidden;border:2px solid transparent;transition:.15s;position:relative;}
+.hist-thumb:hover{border-color:#111;transform:scale(1.02);}
+.hist-thumb img{width:100%;display:block;}
+.hist-load{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;opacity:0;transition:.15s;color:#fff;font-size:11px;font-weight:700;}
+.hist-thumb:hover .hist-load{opacity:1;}
+.hist-meta{font-size:9px;color:#aaa;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.feature-only-block{display:none;}
+.ch{display:none!important;}
+
+/* ── LAYOUT ── */
+
+}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">FJT<em>.</em>thumb <small>Fjordenes Tidende</small></div>
+  <div class="topbar-center">
+    <button class="mode-btn active" id="btn-nyheit" onclick="setMode('nyheit')">Nyheit</button>
+    <button class="mode-btn" id="btn-feature" onclick="setMode('feature')">Feature</button>
+  </div>
+  <div class="topbar-right">
+    <button class="ghost" onclick="toggleHistory()">Historikk</button>
+    <button class="dl-btn" onclick="downloadImage()">Last ned ↓</button>
+  </div>
+</header>
+
+<div id="historyPanel" style="display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);" onclick="if(event.target===this)closeHistory()">
+  <div style="position:absolute;top:62px;left:50%;transform:translateX(-50%);width:min(680px,94vw);background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.25);" onclick="event.stopPropagation()">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #f0f0ee;">
+      <span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.05em;">Historikk</span>
+      <button onclick="closeHistory()" style="border:none;background:none;font-size:22px;cursor:pointer;color:#aaa;">×</button>
+    </div>
+    <div id="historyGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px;max-height:60vh;overflow-y:auto;">
+      <div style="grid-column:1/-1;text-align:center;color:#bbb;font-size:13px;padding:32px 0;" id="historyEmpty">Ingen historikk enno.</div>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <aside class="sidebar" id="sidePanel">
+  <div class="sidebar-inner">
+
+    <div class="card" id="mob-sec-bilde">
+      <div class="card-title"><span class="step-n">1</span> Bilde</div>
+      <div class="upload" id="dropZone" onclick="document.getElementById('fileInput').click()">
+        <input type="file" accept="image/*" id="fileInput" onchange="handleFile(this.files[0])" style="display:none;">
+        <strong>Dra inn bilde, eller klikk</strong>
+        <span id="uploadStatus">JPG, PNG eller WebP</span>
+      </div>
+      <div class="field">
+        <label class="fl">Eller hent frå URL</label>
+        <div class="url-row">
+          <input type="url" id="imgUrl" placeholder="https://…" onkeydown="if(event.key==='Enter')fetchImageUrl()">
+          <button class="url-btn" onclick="fetchImageUrl()">Hent</button>
+        </div>
+        <div class="url-error" id="urlError"></div>
+      </div>
+    </div>
+
+    <div class="card" id="mob-sec-tekst">
+      <div class="card-title"><span class="step-n">2</span> Tekst</div>
+      <div class="field">
+        <label class="fl">Kategori-label</label>
+        <div class="chips">
+          <button class="chip acc-active" onclick="setLabelPreset('',this)">Ingen</button>
+          <button class="chip" onclick="setLabelPreset('Debatt',this)">Debatt</button>
+          <button class="chip" onclick="setLabelPreset('Frå kysten',this)">Frå kysten</button>
+          <button class="chip" onclick="setLabelPreset('Kronikk',this)">Kronikk</button>
+          <button class="chip" onclick="setLabelPreset('Portrett',this)">Portrett</button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;margin-top:4px;">
+          <input type="text" id="labelText" oninput="renderPreview()" placeholder="Eiga label…" style="flex:1;">
+          <input type="color" id="labelColor" value="#d42b2b" oninput="renderPreview()" style="width:34px;height:34px;border:none;border-radius:8px;padding:1px;cursor:pointer;flex-shrink:0;">
+        </div>
+      </div>
+      <div class="field">
+        <label class="fl">Tittel</label>
+        <div class="emoji-wrap">
+          <textarea id="titleText" oninput="renderPreview()" placeholder="Skriv inn tittel…"></textarea>
+          <button class="emoji-btn" id="emojiToggleBtn" onclick="toggleEmojiPicker()" title="Emoji">😀</button>
+        </div>
+      </div>
+      <div class="field">
+        <label class="fl">Underoverskrift</label>
+        <input type="text" id="subtitleText" oninput="renderPreview()" placeholder="Valfri ingress…">
+      </div>
+    </div>
+
+    <div class="card" id="mob-sec-utsjaanad">
+      <div class="card-title"><span class="step-n">3</span> Stil</div>
+      <div class="field">
+        <label class="fl">Format</label>
+        <div class="fmt-pills">
+          <button class="fmt-pill active" onclick="setFormat(1,1,'1:1',this)">1:1</button>
+          <button class="fmt-pill" onclick="setFormat(16,9,'16:9',this)">16:9</button>
+          <button class="fmt-pill" onclick="setFormat(4,5,'4:5',this)">4:5</button>
+          <button class="fmt-pill" onclick="setFormat(9,16,'9:16',this)">9:16</button>
+        </div>
+      </div>
+      <div class="field">
+        <label class="fl">Tekstfarge</label>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <div class="chips" style="flex:1;">
+            <button class="chip active" onclick="setTextColor('#ffffff',this)">Kvit</button>
+            <button class="chip" onclick="setTextColor('#111111',this)">Svart</button>
+            <button class="chip" onclick="setTextColor('#f5e642',this)">Gul</button>
+          </div>
+          <input type="color" id="textColorPicker" value="#ffffff" oninput="setTextColorFromPicker(this.value)" style="width:34px;height:34px;border:none;border-radius:8px;padding:1px;cursor:pointer;flex-shrink:0;">
+        </div>
+      </div>
+      <div class="field">
+        <div class="tog-row">
+          <span class="tog-lbl">Svart/kvitt-bilde</span>
+          <label class="tog"><input type="checkbox" id="grayscale" onchange="renderPreview()"><div class="tog-t"></div><div class="tog-k"></div></label>
+        </div>
+      </div>
+      <div class="field" style="margin-top:4px;">
+        <details class="adv">
+          <summary>Avansert</summary>
+          <div class="adv-body">
+            <div>
+              <label class="fl">Farge bak tekst</label>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button class="color-btn" id="overlayColorBtn" onclick="openColorPicker('overlay',this)" style="flex:1;">
+                  <span class="cdot" id="overlayColorPreview" style="background:transparent;border:1px dashed #ccc;"></span>Vel farge
+                </button>
+                <button class="w-btn" onclick="clearOverlay()" style="flex:0 0 auto;padding:8px 12px;font-size:11px;">Ingen</button>
+              </div>
+              <div class="sl-row" id="overlayOpacityWrap" style="display:none;margin-top:8px;">
+                <span style="font-size:10px;color:#aaa;">Tettleik</span>
+                <input type="range" min="10" max="100" value="80" step="5" id="overlayOpacity" oninput="document.getElementById('ovOpVal').textContent=this.value+'%';renderPreview()">
+                <span class="sl-val" id="ovOpVal">80%</span>
+              </div>
+              <input type="color" id="overlayColorPicker" value="#000000" style="display:none;">
+            </div>
+            <div>
+              <label class="fl">Prefix</label>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input type="text" id="prefixText" oninput="renderPreview()" placeholder="t.d. SPORT:" style="flex:1;">
+                <button id="prefixColorBtn" onclick="openColorPicker('prefix',this)" style="width:36px;height:36px;border:1.5px solid #e8e4dc;border-radius:8px;background:#f5e642;flex-shrink:0;"></button>
+                <input type="color" id="prefixColor" value="#f5e642" style="display:none;">
+              </div>
+            </div>
+            <div>
+              <label class="fl">Tekstposisjon</label>
+              <select id="textPos" onchange="txtX=null;txtY=null;renderPreview()">
+                <option value="bottom">Nede i midten</option>
+                <option value="top">Øvst</option>
+                <option value="bottomleft">Nede til venstre</option>
+                <option value="center">Midt i bildet</option>
+              </select>
+            </div>
+            <div>
+              <label class="fl">Tekststorleik</label>
+              <div class="sl-row">
+                <input type="range" min="1" max="5" step="1" value="3" id="fontSize" oninput="document.getElementById('fsVal').textContent=this.value;renderPreview()">
+                <span class="sl-val" id="fsVal">3</span>
+              </div>
+            </div>
+            <div>
+              <label class="fl">Blokk-gjennomsikt</label>
+              <div class="sl-row">
+                <input type="range" min="10" max="100" value="100" step="5" id="textBlockOpacity" oninput="textBlockOpacity=this.value/100;document.getElementById('tboVal').textContent=this.value+'%';renderPreview()">
+                <span class="sl-val" id="tboVal">100%</span>
+              </div>
+            </div>
+            <div>
+              <label class="fl">Tekstvekt</label>
+              <div class="w-row">
+                <div class="w-btn bold active" id="wBold" onclick="setWeight('bold',this)">Bold</div>
+                <div class="w-btn" id="wNormal" onclick="setWeight('normal',this)">Normal</div>
+              </div>
+            </div>
+            <div class="tog-row">
+              <span class="tog-lbl">Aksent-linje</span>
+              <label class="tog"><input type="checkbox" id="showAccentLine" onchange="renderPreview()"><div class="tog-t"></div><div class="tog-k"></div></label>
+            </div>
+            <div class="tog-row">
+              <span class="tog-lbl">Raud overlay</span>
+              <label class="tog"><input type="checkbox" id="colorBg" onchange="renderPreview()"><div class="tog-t"></div><div class="tog-k"></div></label>
+            </div>
+            <div class="feature-only-block">
+              <label class="fl" style="margin-bottom:6px;">Feature-stil</label>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+                <div class="lv active" onclick="setStyle('serif',this)">
+                  <div style="height:24px;background:linear-gradient(to top,#111 40%,transparent);border-radius:4px;margin-bottom:3px;display:flex;align-items:flex-end;padding:2px;"><span style="font-family:serif;font-size:8px;color:#fff;font-weight:bold;font-style:italic;">Aa</span></div>
+                  <div class="lv-lbl">Klassisk</div>
+                </div>
+                <div class="lv" onclick="setStyle('banner',this)">
+                  <div style="height:24px;background:#111;border-radius:4px;margin-bottom:3px;display:flex;align-items:center;justify-content:center;"><div style="width:60%;height:4px;background:#3a5ba7;border-radius:1px;"></div></div>
+                  <div class="lv-lbl">Banner</div>
+                </div>
+                <div class="lv" onclick="setStyle('overlay',this)">
+                  <div style="height:24px;background:linear-gradient(135deg,rgba(58,91,167,.8),rgba(10,5,20,.9));border-radius:4px;margin-bottom:3px;display:flex;align-items:center;justify-content:center;"><span style="font-size:8px;color:#fff;font-weight:bold;font-style:italic;">Aa</span></div>
+                  <div class="lv-lbl">Overlay</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="card" id="mob-sec-logo">
+      <div class="card-title"><span class="step-n">4</span> Logo</div>
+      <div class="tog-row" style="margin-bottom:10px;">
+        <span class="tog-lbl" style="font-weight:600;">Vis logo</span>
+        <label class="tog"><input type="checkbox" id="showLogo" checked onchange="toggleLogoOpts(this)"><div class="tog-t"></div><div class="tog-k"></div></label>
+      </div>
+      <div id="logoOptions">
+        <div class="logo-grid" style="margin-bottom:10px;">
+          <div class="lv active" onclick="setLogoVar('pos_sirkel',this)"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIGlkPSJMYXllcl8yIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjcuOTMgMTY3LjkzIj48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6I2ZmZjt9LmNscy0ye2ZpbGw6IzNhNWJhNzt9PC9zdHlsZT48L2RlZnM+PGcgaWQ9IkxheWVyXzEtMiI+PGc+PGNpcmNsZSBjbGFzcz0iY2xzLTIiIGN4PSI4My45NiIgY3k9IjgzLjk2IiByPSI4My45NiIvPjxnPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0ibTgzLjQ4LDc0LjE2bC0xMi41NCwxNC43OHYxMi41M3MwLDI3LjI2LDAsMjcuMjZjMCw1Ljc3LS44LDEwLjQ3LTIuMzksMTQuMS0xLjYsMy42My0zLjkyLDYuNzctNi45Nyw5LjQybC4zLDEuMjJjNS41LS45NSw5LjgyLTIuMzQsMTIuOTgtNC4xN3M1LjUzLTQuMDQsNy4xMy02LjYyYzEuNTktMi41OCwyLjYtNS41LDMtOC43Ni40MS0zLjI2LjYxLTYuODIuNjEtMTAuNjlsLjA1LTQ5LjA3aC0yLjE3WiIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0ibTgzLjQ4LDUzLjM4djE3LjVoMi4xOGMuMzgtMS4wNS44LTIuMTIsMS4yOC0zLjIuODgtMiwyLjAyLTMuODMsMy40MS01LjUsMS4zOS0xLjY2LDMuMDctMy4wMiw1LjA0LTQuMDcsMS45Ny0xLjA1LDQuMzEtMS41OCw3LjAzLTEuNThoMy4yNnY1Mi43NGMwLDMuNDYtLjM3LDYuMDQtMS4xMiw3Ljc0LS43NSwxLjctMS44LDIuOTItMy4xNiwzLjY2djEuMzJoMjMuMzF2LTEuMzJjLTEuMjItLjc1LTIuMjYtMS45Ny0zLjExLTMuNjYtLjg1LTEuNy0xLjI3LTQuMjgtMS4yNy03Ljc0di01Mi43NGgzLjY3YzIuNzgsMCw1LjE2LjUzLDcuMTMsMS41OCwxLjk3LDEuMDUsMy42MywyLjQxLDQuOTksNC4wNywxLjM2LDEuNjYsMi40OCwzLjUsMy4zNiw1LjUuNDgsMS4wOC45LDIuMTUsMS4yOCwzLjJoMi4xOXYtMTcuNWgtNTkuNDVaIi8+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJtMzIuNjQsMzQuMDJ2MS4zMmMxLjIyLjc1LDIuMjQsMS45NSwzLjA1LDMuNjEuODEsMS42NiwxLjIyLDQuMjYsMS4yMiw3Ljc5djQzLjE3YzAsMy41My0uNDEsNi4xMy0xLjIyLDcuNzktLjgxLDEuNjYtMS44MywyLjg3LTMuMDUsMy42MXYxLjMyaDIzLjcydi0xLjMyYy0xLjM2LS43NS0yLjQ5LTEuOTMtMy40MS0zLjU2LS45Mi0xLjYzLTEuMzctNC4yNC0xLjM3LTcuODR2LTE5Ljg3bDMuMTMuMjNjMy4zOS4zNCw2LjAxLDEuMzYsNy44NCwzLjA1LDEuODMsMS43LDMuNDMsMy45NCw0Ljc5LDYuNzJsMS4zMi0uMTR2LTIyLjc3aC0xLjMyYy0xLjI5LDIuOTItMi44NSw1LjIzLTQuNjgsNi45Mi0xLjgzLDEuNy00LjQ4LDIuNzItNy45NCwzLjA1bC0zLjEzLjIzdi0zMC4xNmgxMi40NGM1LjA5LDAsOS4yMywxLjI2LDEyLjQyLDMuNzcsMi45LDIuMjksNS4xOCw1LjI1LDYuODUsOC44OGgxLjgxdi0xNS44MWgtNTIuNDVaIi8+PC9nPjwvZz48L2c+PC9zdmc+"><div class="lv-lbl">Blå sirkel</div></div>
+          <div class="lv" onclick="setLogoVar('neg_sirkel',this)"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIGlkPSJMYXllcl8yIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjcuOTMgMTY3LjkzIj48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6I2ZmZjt9LmNscy0ye2ZpbGw6IzNhNWJhNzt9PC9zdHlsZT48L2RlZnM+PGcgaWQ9IkxheWVyXzEtMiI+PGNpcmNsZSBjbGFzcz0iY2xzLTEiIGN4PSI4My45NiIgY3k9IjgzLjk2IiByPSI4My45NiIvPjxnPjxwYXRoIGNsYXNzPSJjbHMtMiIgZD0ibTgzLjQ4LDc0LjE2bC0xMi41NCwxNC43OHYxMi41M3MwLDI3LjI2LDAsMjcuMjZjMCw1Ljc3LS44LDEwLjQ3LTIuMzksMTQuMS0xLjYsMy42My0zLjkyLDYuNzctNi45Nyw5LjQybC4zLDEuMjJjNS41LS45NSw5LjgyLTIuMzQsMTIuOTgtNC4xN3M1LjUzLTQuMDQsNy4xMy02LjYyYzEuNTktMi41OCwyLjYtNS41LDMtOC43Ni40MS0zLjI2LjYxLTYuODIuNjEtMTAuNjlsLjA1LTQ5LjA3aC0yLjE3WiIvPjxwYXRoIGNsYXNzPSJjbHMtMiIgZD0ibTgzLjQ4LDUzLjM4djE3LjVoMi4xOGMuMzgtMS4wNS44LTIuMTIsMS4yOC0zLjIuODgtMiwyLjAyLTMuODMsMy40MS01LjUsMS4zOS0xLjY2LDMuMDctMy4wMiw1LjA0LTQuMDcsMS45Ny0xLjA1LDQuMzEtMS41OCw3LjAzLTEuNThoMy4yNnY1Mi43NGMwLDMuNDYtLjM3LDYuMDQtMS4xMiw3Ljc0LS43NSwxLjctMS44LDIuOTItMy4xNiwzLjY2djEuMzJoMjMuMzF2LTEuMzJjLTEuMjItLjc1LTIuMjYtMS45Ny0zLjExLTMuNjYtLjg1LTEuNy0xLjI3LTQuMjgtMS4yNy03Ljc0di01Mi43NGgzLjY3YzIuNzgsMCw1LjE2LjUzLDcuMTMsMS41OCwxLjk3LDEuMDUsMy42MywyLjQxLDQuOTksNC4wNywxLjM2LDEuNjYsMi40OCwzLjUsMy4zNiw1LjUuNDgsMS4wOC45LDIuMTUsMS4yOCwzLjJoMi4xOXYtMTcuNWgtNTkuNDVaIi8+PHBhdGggY2xhc3M9ImNscy0yIiBkPSJtMzIuNjQsMzQuMDJ2MS4zMmMxLjIyLjc1LDIuMjQsMS45NSwzLjA1LDMuNjEuODEsMS42NiwxLjIyLDQuMjYsMS4yMiw3Ljc5djQzLjE3YzAsMy41My0uNDEsNi4xMy0xLjIyLDcuNzktLjgxLDEuNjYtMS44MywyLjg3LTMuMDUsMy42MXYxLjMyaDIzLjcydi0xLjMyYy0xLjM2LS43NS0yLjQ5LTEuOTMtMy40MS0zLjU2LS45Mi0xLjYzLTEuMzctNC4yNC0xLjM3LTcuODR2LTE5Ljg3bDMuMTMuMjNjMy4zOS4zNCw2LjAxLDEuMzYsNy44NCwzLjA1LDEuODMsMS43LDMuNDMsMy45NCw0Ljc5LDYuNzJsMS4zMi0uMTR2LTIyLjc3aC0xLjMyYy0xLjI5LDIuOTItMi44NSw1LjIzLTQuNjgsNi45Mi0xLjgzLDEuNy00LjQ4LDIuNzItNy45NCwzLjA1bC0zLjEzLjIzdi0zMC4xNmgxMi40NGM1LjA5LDAsOS4yMywxLjI2LDEyLjQyLDMuNzcsMi45LDIuMjksNS4xOCw1LjI1LDYuODUsOC44OGgxLjgxdi0xNS44MWgtNTIuNDVaIi8+PC9nPjwvZz48L3N2Zz4=" class="dk"><div class="lv-lbl">Kvit sirkel</div></div>
+          <div class="lv" onclick="setLogoVar('pos_flat',this)"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIGlkPSJMYXllcl8yIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTAuMjkgMTE5LjQ0Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6IzNhNWJhNzt9PC9zdHlsZT48L2RlZnM+PGcgaWQ9IkxheWVyXzEtMiI+PGc+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJtNTAuODQsNDAuMTRsLTEyLjU0LDE0Ljc4djEyLjUzczAsMjcuMjYsMCwyNy4yNmMwLDUuNzctLjgsMTAuNDctMi4zOSwxNC4xLTEuNiwzLjYzLTMuOTIsNi43Ny02Ljk3LDkuNDJsLjMsMS4yMmM1LjUtLjk1LDkuODItMi4zNCwxMi45OC00LjE3czUuNTMtNC4wNCw3LjEzLTYuNjJjMS41OS0yLjU4LDIuNi01LjUsMy04Ljc2LjQxLTMuMjYuNjEtNi44Mi42MS0xMC42OWwuMDUtNDkuMDdoLTIuMTdaIi8+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJtNTAuODQsMTkuMzd2MTcuNWgyLjE4Yy4zOC0xLjA1LjgtMi4xMiwxLjI4LTMuMi44OC0yLDIuMDItMy44MywzLjQxLTUuNSwxLjM5LTEuNjYsMy4wNy0zLjAyLDUuMDQtNC4wNywxLjk3LTEuMDUsNC4zMS0xLjU4LDcuMDMtMS41OGgzLjI2djUyLjc0YzAsMy40Ni0uMzcsNi4wNC0xLjEyLDcuNzQtLjc1LDEuNy0xLjgsMi45Mi0zLjE2LDMuNjZ2MS4zMmgyMy4zMXYtMS4zMmMtMS4yMi0uNzUtMi4yNi0xLjk3LTMuMTEtMy42Ni0uODUtMS43LTEuMjctNC4yOC0xLjI3LTcuNzRWMjIuNTJoMy42N2MyLjc4LDAsNS4xNi41Myw3LjEzLDEuNTgsMS45NywxLjA1LDMuNjMsMi40MSw0Ljk5LDQuMDcsMS4zNiwxLjY2LDIuNDgsMy41LDMuMzYsNS41LjQ4LDEuMDguOSwyLjE1LDEuMjgsMy4yaDIuMTl2LTE3LjVoLTU5LjQ1WiIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0ibTAsMHYxLjMyYzEuMjIuNzUsMi4yNCwxLjk1LDMuMDUsMy42MS44MSwxLjY2LDEuMjIsNC4yNiwxLjIyLDcuNzl2NDMuMTdjMCwzLjUzLS40MSw2LjEzLTEuMjIsNy43OS0uODEsMS42Ni0xLjgzLDIuODctMy4wNSwzLjYxdjEuMzJoMjMuNzJ2LTEuMzJjLTEuMzYtLjc1LTIuNDktMS45My0zLjQxLTMuNTYtLjkyLTEuNjMtMS4zNy00LjI0LTEuMzctNy44NHYtMTkuODdsMy4xMy4yM2MzLjM5LjM0LDYuMDEsMS4zNiw3Ljg0LDMuMDUsMS44MywxLjcsMy40MywzLjk0LDQuNzksNi43MmwxLjMyLS4xNHYtMjIuNzdoLTEuMzJjLTEuMjksMi45Mi0yLjg1LDUuMjMtNC42OCw2LjkyLTEuODMsMS43LTQuNDgsMi43Mi03Ljk0LDMuMDVsLTMuMTMuMjNWMy4xNmgxMi40NGM1LjA5LDAsOS4yMywxLjI2LDEyLjQyLDMuNzcsMi45LDIuMjksNS4xOCw1LjI1LDYuODUsOC44OGgxLjgxVjBIMFoiLz48L2c+PC9nPjwvc3ZnPg=="><div class="lv-lbl">Blå flat</div></div>
+          <div class="lv" onclick="setLogoVar('neg_flat',this)"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIGlkPSJMYXllcl8yIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTAuMjkgMTE5LjQ0Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6I2ZmZjt9PC9zdHlsZT48L2RlZnM+PGcgaWQ9IkxheWVyXzEtMiI+PGc+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJtNTAuODQsNDAuMTRsLTEyLjU0LDE0Ljc4djEyLjUzczAsMjcuMjYsMCwyNy4yNmMwLDUuNzctLjgsMTAuNDctMi4zOSwxNC4xLTEuNiwzLjYzLTMuOTIsNi43Ny02Ljk3LDkuNDJsLjMsMS4yMmM1LjUtLjk1LDkuODItMi4zNCwxMi45OC00LjE3czUuNTMtNC4wNCw3LjEzLTYuNjJjMS41OS0yLjU4LDIuNi01LjUsMy04Ljc2LjQxLTMuMjYuNjEtNi44Mi42MS0xMC42OWwuMDUtNDkuMDdoLTIuMTdaIi8+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJtNTAuODQsMTkuMzd2MTcuNWgyLjE4Yy4zOC0xLjA1LjgtMi4xMiwxLjI4LTMuMi44OC0yLDIuMDItMy44MywzLjQxLTUuNSwxLjM5LTEuNjYsMy4wNy0zLjAyLDUuMDQtNC4wNywxLjk3LTEuMDUsNC4zMS0xLjU4LDcuMDMtMS41OGgzLjI2djUyLjc0YzAsMy40Ni0uMzcsNi4wNC0xLjEyLDcuNzQtLjc1LDEuNy0xLjgsMi45Mi0zLjE2LDMuNjZ2MS4zMmgyMy4zMXYtMS4zMmMtMS4yMi0uNzUtMi4yNi0xLjk3LTMuMTEtMy42Ni0uODUtMS43LTEuMjctNC4yOC0xLjI3LTcuNzRWMjIuNTJoMy42N2MyLjc4LDAsNS4xNi41Myw3LjEzLDEuNTgsMS45NywxLjA1LDMuNjMsMi40MSw0Ljk5LDQuMDcsMS4zNiwxLjY2LDIuNDgsMy41LDMuMzYsNS41LjQ4LDEuMDguOSwyLjE1LDEuMjgsMy4yaDIuMTl2LTE3LjVoLTU5LjQ1WiIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0ibTAsMHYxLjMyYzEuMjIuNzUsMi4yNCwxLjk1LDMuMDUsMy42MS44MSwxLjY2LDEuMjIsNC4yNiwxLjIyLDcuNzl2NDMuMTdjMCwzLjUzLS40MSw2LjEzLTEuMjIsNy43OS0uODEsMS42Ni0xLjgzLDIuODctMy4wNSwzLjYxdjEuMzJoMjMuNzJ2LTEuMzJjLTEuMzYtLjc1LTIuNDktMS45My0zLjQxLTMuNTYtLjkyLTEuNjMtMS4zNy00LjI0LTEuMzctNy44NHYtMTkuODdsMy4xMy4yM2MzLjM5LjM0LDYuMDEsMS4zNiw3Ljg0LDMuMDUsMS44MywxLjcsMy40MywzLjk0LDQuNzksNi43MmwxLjMyLS4xNHYtMjIuNzdoLTEuMzJjLTEuMjksMi45Mi0yLjg1LDUuMjMtNC42OCw2LjkyLTEuODMsMS43LTQuNDgsMi43Mi03Ljk0LDMuMDVsLTMuMTMuMjNWMy4xNmgxMi40NGM1LjA5LDAsOS4yMywxLjI2LDEyLjQyLDMuNzcsMi45LDIuMjksNS4xOCw1LjI1LDYuODUsOC44OGgxLjgxVjBIMFoiLz48L2c+PC9nPjwvc3ZnPg==" class="dk"><div class="lv-lbl">Kvit flat</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field">
+            <label class="fl">Plassering</label>
+            <select id="logoPos" onchange="renderPreview()">
+              <option value="topcenter">Øvst midt</option>
+              <option value="topleft">Øvst venstre</option>
+              <option value="topright">Øvst høgre</option>
+              <option value="bottomcenter">Nede midt</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="fl">Storleik</label>
+            <div class="sl-row">
+              <input type="range" min="1" max="5" step="1" value="3" id="logoSize" oninput="document.getElementById('lsVal').textContent=this.value;renderPreview()">
+              <span class="sl-val" id="lsVal">3</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="mob-sec-bileteffekt">
+      <div class="card-title"><span class="step-n" style="background:#555;">+</span> Bakgrunn</div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <button class="w-btn active" id="bgModeColor" onclick="setBgMode('color',this)" style="flex:1;">Farge</button>
+        <button class="w-btn" id="bgModeBlur" onclick="setBgMode('blur',this)" style="flex:1;">Blur</button>
+      </div>
+      <div id="bgColorRow" style="display:flex;gap:6px;flex-wrap:wrap;">
+        <div style="width:28px;height:28px;border-radius:7px;background:#1a1a1a;cursor:pointer;border:2px solid #111;" onclick="setBgColor('#1a1a1a',this)"></div>
+        <div style="width:28px;height:28px;border-radius:7px;background:#fff;cursor:pointer;border:2px solid #e0e0e0;" onclick="setBgColor('#ffffff',this)"></div>
+        <div style="width:28px;height:28px;border-radius:7px;background:#3a5ba7;cursor:pointer;" onclick="setBgColor('#3a5ba7',this)"></div>
+        <div style="width:28px;height:28px;border-radius:7px;background:#d42b2b;cursor:pointer;" onclick="setBgColor('#d42b2b',this)"></div>
+        <input type="color" id="bgColorPicker" value="#1a1a1a" oninput="setBgColorFromPicker(this.value)" style="width:28px;height:28px;border:none;border-radius:7px;padding:1px;cursor:pointer;">
+      </div>
+      <div id="bgBlurRow" style="display:none;margin-top:8px;">
+        <div class="sl-row">
+          <input type="range" min="5" max="40" value="18" step="1" id="blurAmount" oninput="document.getElementById('blurVal').textContent=this.value;renderPreview()">
+          <span class="sl-val" id="blurVal">18</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:8px;"></div>
+  </div>
+  </aside>
+
+  <section class="stage">
+    <div class="preview-shell">
+      <div class="canvas-card" id="canvasWrap">
+        <canvas id="previewCanvas" width="1600" height="1600"></canvas>
+        <div class="crop-hint" id="cropHint">
+          <div>✥ Dra for å flytte bildet</div>
+          <div class="crop-sub">Scroll = zoom · Shift+dra = flytt tekst</div>
+        </div>
+      </div>
+    </div>
+    <div class="crop-controls" id="cropControls" style="display:none;">
+      <div class="zoom-row">
+        <span>−</span>
+        <input type="range" id="zoomSlider" min="1" max="300" value="100" step="1" oninput="setZoomFromSlider(this.value)">
+        <span>+</span>
+        <span id="zoomPct" style="min-width:34px;font-size:11px;color:#888;">100%</span>
+      </div>
+      <button class="crop-btn" onclick="resetCrop()">↺ Nullstill</button>
+    </div>
+    <div class="exportbar">
+      <button class="export-secondary" id="copyBtn" onclick="copyToClipboard()">Kopier</button>
+      <button class="export-primary" onclick="downloadImage()">Last ned ↓</button>
+      <span class="fmt-info" id="formatInfo">1:1 — 1600 × 1600 px</span>
+    </div>
+  </section>
+</div>
+
+<div class="ch">
+  <div class="swatch active" onclick="setTextColor('#ffffff',this)"></div>
+  <div class="ov-swatch none-swatch active" onclick="setTextOverlay('none',this)"></div>
+  <div class="label-preset active"></div>
+  <span id="modeLabelBadge"></span>
+  <div id="mob-sec-format"></div>
+  <nav id="mobNav"></nav>
+  <div id="mobSheet"></div><div id="mobSheetInner"></div><div id="mobActionBar"></div>
+</div>
+<script>
+
+
+// ── STATE & CONSTANTS ──
+const ACCENTS = {
+  nyheit: { main:'#d42b2b', soft:'rgba(212,43,43,.10)' },
+  feature: { main:'#b8882a', soft:'rgba(184,136,42,.12)' }
+};
+
+const store = (() => {
+  const tryStorage = (s) => {
+    try { s.setItem('__t','1'); s.removeItem('__t'); return s; } catch(e) { return null; }
+  };
+  const s = tryStorage(window.localStorage) || tryStorage(window.sessionStorage) || null;
+  return {
+    get: k => s ? s.getItem(k) : null,
+    set: (k,v) => { try { if(s) s.setItem(k,v); } catch(e){} }
+  };
+})();
+
+const LOGOS = {
+  pos_sirkel: new Image(), neg_sirkel: new Image(),
+  pos_flat: new Image(),   neg_flat: new Image()
+};
+LOGOS.pos_sirkel.src = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIGlkPSJMYXllcl8yIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjcuOTMgMTY3LjkzIj48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6I2ZmZjt9LmNscy0ye2ZpbGw6IzNhNWJhNzt9PC9zdHlsZT48L2RlZnM+PGcgaWQ9IkxheWVyXzEtMiI+PGc+PGNpcmNsZSBjbGFzcz0iY2xzLTIiIGN4PSI4My45NiIgY3k9IjgzLjk2IiByPSI4My45NiIvPjxnPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0ibTgzLjQ4LDc0LjE2bC0xMi41NCwxNC43OHYxMi41M3MwLDI3LjI2LDAsMjcuMjZjMCw1Ljc3LS44LDEwLjQ3LTIuMzksMTQuMS0xLjYsMy42My0zLjkyLDYuNzctNi45Nyw5LjQybC4zLDEuMjJjNS41LS45NSw5LjgyLTIuMzQsMTIuOTgtNC4xN3M1LjUzLTQuMDQsNy4xMy02LjYyYzEuNTktMi41OCwyLjYtNS41LDMtOC43Ni40MS0zLjI2LjYxLTYuODIuNjEtMTAuNjlsLjA1LTQ5LjA3aC0yLjE3WiIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0ibTgzLjQ4LDUzLjM4djE3LjVoMi4xOGMuMzgtMS4wNS44LTIuMTIsMS4yOC0zLjIuODgtMiwyLjAyLTMuODMsMy40MS01LjUsMS4zOS0xLjY2LDMuMDctMy4wMiw1LjA0LTQuMDcsMS45Ny0xLjA1LDQuMzEtMS41OCw3LjAzLTEuNThoMy4yNnY1Mi43NGMwLDMuNDYtLjM3LDYuMDQtMS4xMiw3Ljc0LS43NSwxLjctMS44LDIuOTItMy4xNiwzLjY2djEuMzJoMjMuMzF2LTEuMzJjLTEuMjItLjc1LTIuMjYtMS45Ny0zLjExLTMuNjYtLjg1LTEuNy0xLjI3LTQuMjgtMS4yNy03Ljc0di01Mi43NGgzLjY3YzIuNzgsMCw1LjE2LjUzLDcuMTMsMS41OCwxLjk3LDEuMDUsMy42MywyLjQxLDQuOTksNC4wNywxLjM2LDEuNjYsMi40OCwzLjUsMy4zNiw1LjUuNDgsMS4wOC45LDIuMTUsMS4yOCwzLjJoMi4xOXYtMTcuNWgtNTkuNDVaIi8+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJtMzIuNjQsMzQuMDJ2MS4zMmMxLjIyLjc1LDIuMjQsMS45NSwzLjA1LDMuNjEuODEsMS42NiwxLjIyLDQuMjYsMS4yMiw3Ljc5djQzLjE3YzAsMy41My0uNDEsNi4xMy0xLjIyLDcuNzktLjgxLDEuNjYtMS44MywyLjg3LTMuMDUsMy42MXYxLjMyaDIzLjcydi0xLjMyYy0xLjM2LS43NS0yLjQ5LTEuOTMtMy40MS0zLjU2LS45Mi0xLjYzLTEuMzctNC4yNC0xLjM3LTcuODR2LTE5Ljg3bDMuMTMuMjNjMy4zOS4zNCw2LjAxLDEuMzYsNy44NCwzLjA1LDEuODMsMS43LDMuNDMsMy45NCw0Ljc5LDYuNzJsMS4zMi0uMTR2LTIyLjc3aC0xLjMyYy0xLjI5LDIuOTItMi44NSw1LjIzLTQuNjgsNi45Mi0xLjgzLDEuNy00LjQ4LDIuNzItNy45NCwzLjA1bC0zLjEzLjIzdi0zMC4xNmgxMi40NGM1LjA5LDAsOS4yMywxLjI2LDEyLjQyLDMuNzcsMi45LDIuMjksNS4xOCw1LjI1LDYuODUsOC44OGgxLjgxdi0xNS44MWgtNTIuNDVaIi8+PC9nPjwvZz48L2c+PC9zdmc+';
+LOGOS.neg_sirkel.src = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIGlkPSJMYXllcl8yIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjcuOTMgMTY3LjkzIj48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6I2ZmZjt9LmNscy0ye2ZpbGw6IzNhNWJhNzt9PC9zdHlsZT48L2RlZnM+PGcgaWQ9IkxheWVyXzEtMiI+PGNpcmNsZSBjbGFzcz0iY2xzLTEiIGN4PSI4My45NiIgY3k9IjgzLjk2IiByPSI4My45NiIvPjxnPjxwYXRoIGNsYXNzPSJjbHMtMiIgZD0ibTgzLjQ4LDc0LjE2bC0xMi41NCwxNC43OHYxMi41M3MwLDI3LjI2LDAsMjcuMjZjMCw1Ljc3LS44LDEwLjQ3LTIuMzksMTQuMS0xLjYsMy42My0zLjkyLDYuNzctNi45Nyw5LjQybC4zLDEuMjJjNS41LS45NSw5LjgyLTIuMzQsMTIuOTgtNC4xN3M1LjUzLTQuMDQsNy4xMy02LjYyYzEuNTktMi41OCwyLjYtNS41LDMtOC43Ni40MS0zLjI2LjYxLTYuODIuNjEtMTAuNjlsLjA1LTQ5LjA3aC0yLjE3WiIvPjxwYXRoIGNsYXNzPSJjbHMtMiIgZD0ibTgzLjQ4LDUzLjM4djE3LjVoMi4xOGMuMzgtMS4wNS44LTIuMTIsMS4yOC0zLjIuODgtMiwyLjAyLTMuODMsMy40MS01LjUsMS4zOS0xLjY2LDMuMDctMy4wMiw1LjA0LTQuMDcsMS45Ny0xLjA1LDQuMzEtMS41OCw3LjAzLTEuNThoMy4yNnY1Mi43NGMwLDMuNDYtLjM3LDYuMDQtMS4xMiw3Ljc0LS43NSwxLjctMS44LDIuOTItMy4xNiwzLjY2djEuMzJoMjMuMzF2LTEuMzJjLTEuMjItLjc1LTIuMjYtMS45Ny0zLjExLTMuNjYtLjg1LTEuNy0xLjI3LTQuMjgtMS4yNy03Ljc0di01Mi43NGgzLjY3YzIuNzgsMCw1LjE2LjUzLDcuMTMsMS41OCwxLjk3LDEuMDUsMy42MywyLjQxLDQuOTksNC4wNywxLjM2LDEuNjYsMi40OCwzLjUsMy4zNiw1LjUuNDgsMS4wOC45LDIuMTUsMS4yOCwzLjJoMi4xOXYtMTcuNWgtNTkuNDVaIi8+PHBhdGggY2xhc3M9ImNscy0yIiBkPSJtMzIuNjQsMzQuMDJ2MS4zMmMxLjIyLjc1LDIuMjQsMS45NSwzLjA1LDMuNjEuODEsMS42NiwxLjIyLDQuMjYsMS4yMiw3Ljc5djQzLjE3YzAsMy41My0uNDEsNi4xMy0xLjIyLDcuNzktLjgxLDEuNjYtMS44MywyLjg3LTMuMDUsMy42MXYxLjMyaDIzLjcydi0xLjMyYy0xLjM2LS43NS0yLjQ5LTEuOTMtMy40MS0zLjU2LS45Mi0xLjYzLTEuMzctNC4yNC0xLjM3LTcuODR2LTE5Ljg3bDMuMTMuMjNjMy4zOS4zNCw2LjAxLDEuMzYsNy44NCwzLjA1LDEuODMsMS43LDMuNDMsMy45NCw0Ljc5LDYuNzJsMS4zMi0uMTR2LTIyLjc3aC0xLjMyYy0xLjI5LDIuOTItMi44NSw1LjIzLTQuNjgsNi45Mi0xLjgzLDEuNy00LjQ4LDIuNzItNy45NCwzLjA1bC0zLjEzLjIzdi0zMC4xNmgxMi40NGM1LjA5LDAsOS4yMywxLjI2LDEyLjQyLDMuNzcsMi45LDIuMjksNS4xOCw1LjI1LDYuODUsOC44OGgxLjgxdi0xNS44MWgtNTIuNDVaIi8+PC9nPjwvZz48L3N2Zz4=';
+LOGOS.pos_flat.src   = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIGlkPSJMYXllcl8yIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTAuMjkgMTE5LjQ0Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6IzNhNWJhNzt9PC9zdHlsZT48L2RlZnM+PGcgaWQ9IkxheWVyXzEtMiI+PGc+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJtNTAuODQsNDAuMTRsLTEyLjU0LDE0Ljc4djEyLjUzczAsMjcuMjYsMCwyNy4yNmMwLDUuNzctLjgsMTAuNDctMi4zOSwxNC4xLTEuNiwzLjYzLTMuOTIsNi43Ny02Ljk3LDkuNDJsLjMsMS4yMmM1LjUtLjk1LDkuODItMi4zNCwxMi45OC00LjE3czUuNTMtNC4wNCw3LjEzLTYuNjJjMS41OS0yLjU4LDIuNi01LjUsMy04Ljc2LjQxLTMuMjYuNjEtNi44Mi42MS0xMC42OWwuMDUtNDkuMDdoLTIuMTdaIi8+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJtNTAuODQsMTkuMzd2MTcuNWgyLjE4Yy4zOC0xLjA1LjgtMi4xMiwxLjI4LTMuMi44OC0yLDIuMDItMy44MywzLjQxLTUuNSwxLjM5LTEuNjYsMy4wNy0zLjAyLDUuMDQtNC4wNywxLjk3LTEuMDUsNC4zMS0xLjU4LDcuMDMtMS41OGgzLjI2djUyLjc0YzAsMy40Ni0uMzcsNi4wNC0xLjEyLDcuNzQtLjc1LDEuNy0xLjgsMi45Mi0zLjE2LDMuNjZ2MS4zMmgyMy4zMXYtMS4zMmMtMS4yMi0uNzUtMi4yNi0xLjk3LTMuMTEtMy42Ni0uODUtMS43LTEuMjctNC4yOC0xLjI3LTcuNzRWMjIuNTJoMy42N2MyLjc4LDAsNS4xNi41Myw3LjEzLDEuNTgsMS45NywxLjA1LDMuNjMsMi40MSw0Ljk5LDQuMDcsMS4zNiwxLjY2LDIuNDgsMy41LDMuMzYsNS41LjQ4LDEuMDguOSwyLjE1LDEuMjgsMy4yaDIuMTl2LTE3LjVoLTU5LjQ1WiIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0ibTAsMHYxLjMyYzEuMjIuNzUsMi4yNCwxLjk1LDMuMDUsMy42MS44MSwxLjY2LDEuMjIsNC4yNiwxLjIyLDcuNzl2NDMuMTdjMCwzLjUzLS40MSw2LjEzLTEuMjIsNy43OS0uODEsMS42Ni0xLjgzLDIuODctMy4wNSwzLjYxdjEuMzJoMjMuNzJ2LTEuMzJjLTEuMzYtLjc1LTIuNDktMS45My0zLjQxLTMuNTYtLjkyLTEuNjMtMS4zNy00LjI0LTEuMzctNy44NHYtMTkuODdsMy4xMy4yM2MzLjM5LjM0LDYuMDEsMS4zNiw3Ljg0LDMuMDUsMS44MywxLjcsMy40MywzLjk0LDQuNzksNi43MmwxLjMyLS4xNHYtMjIuNzdoLTEuMzJjLTEuMjksMi45Mi0yLjg1LDUuMjMtNC42OCw2LjkyLTEuODMsMS43LTQuNDgsMi43Mi03Ljk0LDMuMDVsLTMuMTMuMjNWMy4xNmgxMi40NGM1LjA5LDAsOS4yMywxLjI2LDEyLjQyLDMuNzcsMi45LDIuMjksNS4xOCw1LjI1LDYuODUsOC44OGgxLjgxVjBIMFoiLz48L2c+PC9nPjwvc3ZnPg==';
+LOGOS.neg_flat.src   = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIGlkPSJMYXllcl8yIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTAuMjkgMTE5LjQ0Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6I2ZmZjt9PC9zdHlsZT48L2RlZnM+PGcgaWQ9IkxheWVyXzEtMiI+PGc+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJtNTAuODQsNDAuMTRsLTEyLjU0LDE0Ljc4djEyLjUzczAsMjcuMjYsMCwyNy4yNmMwLDUuNzctLjgsMTAuNDctMi4zOSwxNC4xLTEuNiwzLjYzLTMuOTIsNi43Ny02Ljk3LDkuNDJsLjMsMS4yMmM1LjUtLjk1LDkuODItMi4zNCwxMi45OC00LjE3czUuNTMtNC4wNCw3LjEzLTYuNjJjMS41OS0yLjU4LDIuNi01LjUsMy04Ljc2LjQxLTMuMjYuNjEtNi44Mi42MS0xMC42OWwuMDUtNDkuMDdoLTIuMTdaIi8+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJtNTAuODQsMTkuMzd2MTcuNWgyLjE4Yy4zOC0xLjA1LjgtMi4xMiwxLjI4LTMuMi44OC0yLDIuMDItMy44MywzLjQxLTUuNSwxLjM5LTEuNjYsMy4wNy0zLjAyLDUuMDQtNC4wNywxLjk3LTEuMDUsNC4zMS0xLjU4LDcuMDMtMS41OGgzLjI2djUyLjc0YzAsMy40Ni0uMzcsNi4wNC0xLjEyLDcuNzQtLjc1LDEuNy0xLjgsMi45Mi0zLjE2LDMuNjZ2MS4zMmgyMy4zMXYtMS4zMmMtMS4yMi0uNzUtMi4yNi0xLjk3LTMuMTEtMy42Ni0uODUtMS43LTEuMjctNC4yOC0xLjI3LTcuNzRWMjIuNTJoMy42N2MyLjc4LDAsNS4xNi41Myw3LjEzLDEuNTgsMS45NywxLjA1LDMuNjMsMi40MSw0Ljk5LDQuMDcsMS4zNiwxLjY2LDIuNDgsMy41LDMuMzYsNS41LjQ4LDEuMDguOSwyLjE1LDEuMjgsMy4yaDIuMTl2LTE3LjVoLTU5LjQ1WiIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0ibTAsMHYxLjMyYzEuMjIuNzUsMi4yNCwxLjk1LDMuMDUsMy42MS44MSwxLjY2LDEuMjIsNC4yNiwxLjIyLDcuNzl2NDMuMTdjMCwzLjUzLS40MSw2LjEzLTEuMjIsNy43OS0uODEsMS42Ni0xLjgzLDIuODctMy4wNSwzLjYxdjEuMzJoMjMuNzJ2LTEuMzJjLTEuMzYtLjc1LTIuNDktMS45My0zLjQxLTMuNTYtLjkyLTEuNjMtMS4zNy00LjI0LTEuMzctNy44NHYtMTkuODdsMy4xMy4yM2MzLjM5LjM0LDYuMDEsMS4zNiw3Ljg0LDMuMDUsMS44MywxLjcsMy40MywzLjk0LDQuNzksNi43MmwxLjMyLS4xNHYtMjIuNzdoLTEuMzJjLTEuMjksMi45Mi0yLjg1LDUuMjMtNC42OCw2LjkyLTEuODMsMS43LTQuNDgsMi43Mi03Ljk0LDMuMDVsLTMuMTMuMjNWMy4xNmgxMi40NGM1LjA5LDAsOS4yMywxLjI2LDEyLjQyLDMuNzcsMi45LDIuMjksNS4xOCw1LjI1LDYuODUsOC44OGgxLjgxVjBIMFoiLz48L2c+PC9nPjwvc3ZnPg==';
+
+let currentImage = null;
+let currentLogoVar = 'pos_sirkel';
+let currentStyle = 'serif';
+let currentMode = 'nyheit';
+let currentFormat = {w:1, h:1, label:'1:1'};
+let canvasW = 1600, canvasH = 1600;
+let imgX = 0, imgY = 0, imgScale = 1;
+let txtX = null, txtY = null;
+let textWeight = 'bold';
+let textColor = '#ffffff';
+let textOverlayColor = 'none';
+let textBlockOpacity = 1;
+let bgColor = '#1a1a1a';
+let bgMode = 'color';
+
+const canvas = document.getElementById('previewCanvas');
+const ctx = canvas.getContext('2d', {willReadFrequently: false});
+ctx.imageSmoothingEnabled = true;
+ctx.imageSmoothingQuality = 'high';
+const canvasWrap = document.getElementById('canvasWrap');
+const cropHint = document.getElementById('cropHint');
+
+// ── RENDER FUNCTIONS ──
+
+function renderPreview(){
+  const cw=canvasW,ch=canvasH;
+  ctx.clearRect(0,0,cw,ch);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  if(currentImage && bgMode==='blur') {
+    // draw blurred full-cover version of image as background
+    const blur = parseInt(document.getElementById('blurAmount').value);
+    // scale to cover entire canvas
+    const iw=currentImage.width, ih=currentImage.height;
+    const coverScale = Math.max(cw/iw, ch/ih);
+    const bw=iw*coverScale, bh=ih*coverScale;
+    const bx=(cw-bw)/2, by=(ch-bh)/2;
+    ctx.filter = `blur(${blur}px)`;
+    // draw slightly oversized to avoid blur edge artifacts
+    const pad = blur * 2;
+    ctx.drawImage(currentImage, bx-pad, by-pad, bw+pad*2, bh+pad*2);
+    ctx.filter = 'none';
+    // slight dark overlay to make blur bg less distracting
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.fillRect(0,0,cw,ch);
+  } else {
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0,0,cw,ch);
+  }
+
+  if(currentImage) {
+    const bw = document.getElementById('grayscale')?.checked;
+    if (bw) ctx.filter = 'grayscale(100%)';
+    ctx.drawImage(currentImage,imgX,imgY,currentImage.width*imgScale,currentImage.height*imgScale);
+    ctx.filter = 'none';
+  }
+  if(currentMode==='nyheit') renderNyheit(cw,ch);
+  else renderFeature(cw,ch);
+  if(document.getElementById('showLogo').checked) drawLogo(cw,ch,Math.round(cw*.05));
+}
+
+function renderNyheit(cw,ch){
+  const pad=Math.round(cw*.05), title=document.getElementById('titleText').value.trim();
+  const fsLevel=parseInt(document.getElementById('fontSize').value), pos=document.getElementById('textPos').value;
+  const fsize=Math.round(cw*(.055+fsLevel*.012)), maxW=cw-pad*2;
+  if(document.getElementById('colorBg').checked){ctx.fillStyle='rgba(180,20,20,.35)';ctx.fillRect(0,0,cw,ch);}
+
+  const labelText = (document.getElementById('labelText').value||'').trim();
+  const labelColor = document.getElementById('labelColor').value||'#d42b2b';
+  const labelFontSize = Math.round(fsize * 0.52);
+  const labelH = labelText ? labelFontSize * 1.8 + 8 : 0;
+
+  const sub = document.getElementById('subtitleText').value.trim();
+  const subSize = Math.round(fsize * 0.48);
+  const subH = sub ? subSize * 1.5 + 4 : 0;
+
+  // Draw label/subtitle even without title
+  if (!title) {
+    if (labelText || sub) {
+      ctx.save();
+      ctx.globalAlpha = textBlockOpacity;
+      const align = pos==='bottomleft' ? 'left' : 'center';
+      const tx = align==='center' ? cw/2 : pad;
+      const blockH = labelH + subH;
+      const sy = pos==='bottom'||pos==='bottomleft' ? ch-pad-blockH
+                : pos==='top' ? pad+Math.round(ch*.05)
+                : (ch-blockH)/2;
+      if (labelText) {
+        ctx.font = '700 '+labelFontSize+'px \'Barlow Condensed\',sans-serif';
+        ctx.textAlign = align; ctx.textBaseline = 'top';
+        const lw = ctx.measureText(labelText.toUpperCase()).width;
+        const lpad = labelFontSize*.5;
+        const lbx = align==='center' ? tx-lw/2-lpad : tx-lpad;
+        ctx.fillStyle = labelColor;
+        roundRect(ctx, lbx, sy, lw+lpad*2, labelFontSize*1.4, 3); ctx.fill();
+        ctx.fillStyle = 'white';
+        ctx.fillText(labelText.toUpperCase(), tx, sy+labelFontSize*.18);
+      }
+      if (sub) {
+        ctx.font = '400 '+subSize+'px \'Barlow\',sans-serif';
+        ctx.textAlign = align; ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.fillText(sub, tx, sy + labelH + 2);
+      }
+      ctx.restore();
+    }
+    return;
+  }
+
+  // Gradient vignette
+  let g;
+  if(pos==='bottom'||pos==='bottomleft'){g=ctx.createLinearGradient(0,ch*.45,0,ch);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.82)');}
+  else if(pos==='top'){g=ctx.createLinearGradient(0,0,0,ch*.55);g.addColorStop(0,'rgba(0,0,0,.82)');g.addColorStop(1,'rgba(0,0,0,0)');}
+  else{g=ctx.createLinearGradient(0,ch*.3,0,ch*.7);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'rgba(0,0,0,.7)');g.addColorStop(1,'rgba(0,0,0,0)');}
+  ctx.fillStyle=g; ctx.fillRect(0,0,cw,ch);
+
+  const fw=getFontWeight();
+  const prefixText = (document.getElementById('prefixText').value||'').trim();
+  const prefixColor = document.getElementById('prefixColor').value||'#f5e642';
+
+  ctx.font = fw+' '+fsize+'px \'Barlow Condensed\',sans-serif';
+  ctx.textBaseline = 'top';
+  const lines = wrapText(ctx, title, maxW);
+  const lineH = fsize * 1.15;
+  const blockH = labelH + lines.length * lineH + subH;
+
+  const align = pos==='bottomleft' ? 'left' : 'center';
+  const tx = align==='center' ? cw/2 : pad;
+
+  // Position: use manual txtX/Y if set, otherwise auto
+  let sx, sy;
+  if (txtX !== null && txtY !== null) { sx = txtX; sy = txtY; }
+  else {
+    sx = tx;
+    if(pos==='bottom'||pos==='bottomleft') sy = ch - pad - blockH;
+    else if(pos==='top') sy = pad + Math.round(ch*.05);
+    else sy = (ch - blockH) / 2;
+  }
+
+  ctx.save();
+  ctx.globalAlpha = textBlockOpacity;
+
+  // Accent line
+  if (document.getElementById('showAccentLine').checked) {
+    const barW = Math.round(cw*.06);
+    const barX = align==='center' ? sx - barW/2 : pad;
+    ctx.fillStyle = labelColor;
+    ctx.fillRect(barX, sy - 10, barW, 4);
+  }
+
+  // Label pill
+  if (labelText) {
+    ctx.font = '700 '+labelFontSize+'px \'Barlow Condensed\',sans-serif';
+    ctx.textAlign = align; ctx.textBaseline = 'top';
+    const lw = ctx.measureText(labelText.toUpperCase()).width;
+    const lpad = labelFontSize * 0.5;
+    const lbx = align==='center' ? sx - lw/2 - lpad : sx - lpad;
+    ctx.fillStyle = labelColor;
+    roundRect(ctx, lbx, sy, lw + lpad*2, labelFontSize*1.4, 3); ctx.fill();
+    ctx.fillStyle = 'white';
+    ctx.fillText(labelText.toUpperCase(), sx, sy + labelFontSize*0.18);
+  }
+
+  const titleY = sy + labelH;
+
+  // Text overlay background rect
+  if (textOverlayColor !== 'none') {
+    const opacity = parseInt(document.getElementById('overlayOpacity').value) / 100;
+    const rgb = hexToRgb(textOverlayColor);
+    const fullTitle = prefixText ? prefixText + ' ' + title : title;
+    ctx.font = fw+' '+fsize+'px \'Barlow Condensed\',sans-serif';
+    const maxW2 = Math.max(...lines.map(l => ctx.measureText(l).width));
+    const overlayPad = 12;
+    const blockW = maxW2 + overlayPad*2 + (prefixText ? ctx.measureText(prefixText+' ').width : 0);
+    const blockHt = lines.length * lineH + overlayPad*1.2;
+    const bx = align==='center' ? sx - blockW/2 : sx - overlayPad;
+    ctx.fillStyle = `rgba(${rgb},${opacity})`;
+    roundRect(ctx, bx, titleY - overlayPad*0.6, blockW, blockHt, 4);
+    ctx.fill();
+  }
+
+  // Draw title lines (with optional prefix on first line)
+  ctx.font = fw+' '+fsize+'px \'Barlow Condensed\',sans-serif';
+  ctx.textBaseline = 'top';
+  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 6;
+
+  lines.forEach((line, i) => {
+    const lineY = titleY + i * lineH;
+    if (i === 0 && prefixText) {
+      const fullW = ctx.measureText(prefixText + ' ' + line).width;
+      const px = align==='center' ? sx - fullW/2 : sx;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = prefixColor;
+      ctx.fillText(prefixText + ' ', px, lineY);
+      const afterX = px + ctx.measureText(prefixText + ' ').width;
+      ctx.fillStyle = textColor;
+      ctx.fillText(line, afterX, lineY);
+    } else {
+      ctx.textAlign = align;
+      ctx.fillStyle = textColor;
+      ctx.fillText(line, sx, lineY);
+    }
+  });
+
+  // Underoverskrift — tett under tittelen
+  if (sub) {
+    ctx.font = '400 ' + subSize + 'px \'Barlow\',sans-serif';
+    ctx.textAlign = align;
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.shadowBlur = 3;
+    ctx.fillText(sub, sx, titleY + lines.length * lineH + 4);
+  }
+
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+function renderFeature(cw,ch){
+  const pad=Math.round(cw*.055), title=document.getElementById('titleText').value.trim();
+  const sub=document.getElementById('subtitleText').value.trim();
+  const fsLevel=parseInt(document.getElementById('fontSize').value), pos=document.getElementById('textPos').value;
+  if(currentStyle==='serif')renderFSerif(cw,ch,pad,title,sub,fsLevel,pos);
+  else if(currentStyle==='banner')renderFBanner(cw,ch,pad,title,sub,fsLevel,pos);
+  else renderFOverlay(cw,ch,pad,title,sub,fsLevel,pos);
+}
+
+function renderFSerif(cw,ch,pad,title,sub,fsLevel,pos){
+  if(!title)return;
+  const fs=Math.round(cw*(.048+fsLevel*.01)),ss=Math.round(fs*.48),maxW=cw-pad*2;
+  let g;
+  if(pos==='bottom'||pos==='bottomleft'){g=ctx.createLinearGradient(0,ch*.4,0,ch);g.addColorStop(0,'rgba(10,8,6,0)');g.addColorStop(1,'rgba(10,8,6,.88)');}
+  else if(pos==='top'){g=ctx.createLinearGradient(0,0,0,ch*.6);g.addColorStop(0,'rgba(10,8,6,.88)');g.addColorStop(1,'rgba(10,8,6,0)');}
+  else{g=ctx.createLinearGradient(0,ch*.25,0,ch*.75);g.addColorStop(0,'rgba(10,8,6,0)');g.addColorStop(.5,'rgba(10,8,6,.75)');g.addColorStop(1,'rgba(10,8,6,0)');}
+  ctx.fillStyle=g; ctx.fillRect(0,0,cw,ch);
+  const fw=getFontWeight();
+  ctx.font='italic '+fw+' '+fs+'px \'Playfair Display\',serif'; ctx.textBaseline='top';
+  const align=pos==='bottomleft'?'left':'center'; ctx.textAlign=align;
+  const tx=align==='center'?cw/2:pad;
+
+  const labelText=(document.getElementById('labelText').value||'').trim();
+  const labelColor=document.getElementById('labelColor').value||'#b8882a';
+  const labelFontSize=Math.round(fs*.5);
+  const labelH=labelText?labelFontSize*1.8+8:0;
+
+  const lines=wrapText(ctx,title,maxW),lh=fs*1.2,subH=sub?ss*1.5+10:0;
+  const totalH=labelH+lines.length*lh+subH;
+  let sy;
+  if(pos==='bottom'||pos==='bottomleft')sy=ch-pad-totalH;
+  else if(pos==='top')sy=pad+14; else sy=(ch-totalH)/2;
+
+  const rw=Math.round(cw*.08),rx=align==='center'?(cw-rw)/2:pad;
+  if(document.getElementById('showAccentLine').checked){
+    ctx.fillStyle='#b8882a'; ctx.fillRect(rx,sy-10,rw,2);
+  }
+
+  if(labelText){
+    ctx.font='700 '+labelFontSize+'px \'Barlow Condensed\',sans-serif';
+    ctx.textAlign=align; ctx.textBaseline='top';
+    const lw=ctx.measureText(labelText.toUpperCase()).width;
+    const lpad=labelFontSize*.5;
+    const lbx=align==='center'?tx-lw/2-lpad:tx-lpad;
+    ctx.fillStyle=labelColor;
+    roundRect(ctx,lbx,sy,lw+lpad*2,labelFontSize*1.4,3); ctx.fill();
+    ctx.fillStyle='white';
+    ctx.fillText(labelText.toUpperCase(),tx,sy+labelFontSize*.18);
+  }
+
+  const titleY=sy+labelH;
+  ctx.font='italic '+fw+' '+fs+'px \'Playfair Display\',serif';
+  ctx.textAlign=align; ctx.textBaseline='top';
+  ctx.shadowColor='rgba(0,0,0,.4)'; ctx.shadowBlur=8;
+
+  const prefixText=(document.getElementById('prefixText').value||'').trim();
+  const prefixColor=document.getElementById('prefixColor').value||'#f5e642';
+
+  if(prefixText){
+    // Draw overlay rect if needed
+    if(textOverlayColor!=='none'){
+      const opacity=parseInt(document.getElementById('overlayOpacity').value)/100;
+      const rgb=hexToRgb(textOverlayColor);
+      const maxLW=Math.max(...lines.map(l=>ctx.measureText(l).width));
+      const op=12;
+      ctx.fillStyle=`rgba(${rgb},${opacity})`;
+      roundRect(ctx,align==='center'?tx-maxLW/2-op:tx-op,titleY-op*.6,maxLW+op*2,lines.length*lh+op*1.2,4);
+      ctx.fill();
+    }
+    lines.forEach((line,i)=>{
+      const lineY=titleY+i*lh;
+      if(i===0){
+        const fullW=ctx.measureText(prefixText+' '+line).width;
+        const px=align==='center'?tx-fullW/2:tx;
+        ctx.textAlign='left';
+        ctx.fillStyle=prefixColor; ctx.fillText(prefixText+' ',px,lineY);
+        const ax=px+ctx.measureText(prefixText+' ').width;
+        ctx.fillStyle=textColor; ctx.fillText(line,ax,lineY);
+      } else {
+        ctx.textAlign=align; ctx.fillStyle=textColor; ctx.fillText(line,tx,lineY);
+      }
+    });
+  } else {
+    drawTextBlock(ctx,lines,lh,tx,titleY,align,fs,12);
+  }
+  ctx.shadowBlur=0;
+  if(sub){ctx.font='400 '+ss+'px \'Source Sans 3\',sans-serif';ctx.fillStyle='rgba(220,200,160,.85)';ctx.fillText(sub,tx,titleY+lines.length*lh+10);}
+}
+
+function renderFBanner(cw,ch,pad,title,sub,fsLevel,pos){
+  if(!title)return;
+  const fs=Math.round(cw*(.044+fsLevel*.009)),ss=Math.round(fs*.46),maxW=cw-pad*3;
+  const fw=getFontWeight();
+  ctx.font='italic '+fw+' '+fs+'px \'Playfair Display\',serif';
+
+  const labelText=(document.getElementById('labelText').value||'').trim();
+  const labelColor=document.getElementById('labelColor').value||'#b8882a';
+  const labelFontSize=Math.round(fs*.5);
+  const labelH=labelText?labelFontSize*1.8+8:0;
+
+  const lines=wrapText(ctx,title,maxW),lh=fs*1.25,subH=sub?ss*1.5+8:0;
+  const totalH=labelH+lines.length*lh+subH,bannerH=totalH+pad*1.6;
+  const by=pos==='top'?0:pos==='center'?(ch-bannerH)/2:ch-bannerH;
+  ctx.fillStyle='rgba(10,8,6,.86)'; ctx.fillRect(0,by,cw,bannerH);
+  ctx.fillStyle='#3a5ba7'; ctx.fillRect(0,by,5,bannerH);
+  const startY=by+(bannerH-totalH)/2;
+  ctx.textBaseline='top'; ctx.textAlign='left';
+
+  if(labelText){
+    ctx.font='700 '+labelFontSize+'px \'Barlow Condensed\',sans-serif';
+    const lw=ctx.measureText(labelText.toUpperCase()).width;
+    const lpad=labelFontSize*.5;
+    ctx.fillStyle=labelColor;
+    roundRect(ctx,pad+9,startY,lw+lpad*2,labelFontSize*1.4,3); ctx.fill();
+    ctx.fillStyle='white';
+    ctx.fillText(labelText.toUpperCase(),pad+14,startY+labelFontSize*.18);
+  }
+
+  const titleY=startY+labelH;
+  ctx.font='italic '+fw+' '+fs+'px \'Playfair Display\',serif';
+  ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.shadowColor='rgba(0,0,0,.3)'; ctx.shadowBlur=4;
+
+  const prefixText=(document.getElementById('prefixText').value||'').trim();
+  const prefixColor=document.getElementById('prefixColor').value||'#f5e642';
+
+  if(prefixText){
+    lines.forEach((line,i)=>{
+      const lineY=titleY+i*lh;
+      if(i===0){
+        ctx.fillStyle=prefixColor; ctx.fillText(prefixText+' ',pad+14,lineY);
+        const ax=pad+14+ctx.measureText(prefixText+' ').width;
+        ctx.fillStyle=textColor; ctx.fillText(line,ax,lineY);
+      } else {
+        ctx.fillStyle=textColor; ctx.fillText(line,pad+14,lineY);
+      }
+    });
+  } else {
+    drawTextBlock(ctx,lines,lh,pad+14,titleY,'left',fs,10);
+  }
+  ctx.shadowBlur=0;
+  if(sub){ctx.font='400 '+ss+'px \'Source Sans 3\',sans-serif';ctx.fillStyle='rgba(184,136,42,.9)';ctx.fillText(sub,pad+14,titleY+lines.length*lh+8);}
+}
+
+function renderFOverlay(cw,ch,pad,title,sub,fsLevel,pos){
+  const g=ctx.createLinearGradient(0,0,cw*.6,ch);
+  g.addColorStop(0,'rgba(58,91,167,.55)'); g.addColorStop(1,'rgba(10,8,6,.72)');
+  ctx.fillStyle=g; ctx.fillRect(0,0,cw,ch);
+  if(!title)return;
+  const fs=Math.round(cw*(.05+fsLevel*.011)),ss=Math.round(fs*.47),maxW=cw-pad*2;
+  const fw=getFontWeight();
+  ctx.font='italic '+fw+' '+fs+'px \'Playfair Display\',serif';
+
+  const labelText=(document.getElementById('labelText').value||'').trim();
+  const labelColor=document.getElementById('labelColor').value||'#b8882a';
+  const labelFontSize=Math.round(fs*.5);
+  const labelH=labelText?labelFontSize*1.8+8:0;
+
+  const lines=wrapText(ctx,title,maxW),lh=fs*1.2,subH=sub?ss*1.5+8:0;
+  const totalH=labelH+lines.length*lh+subH;
+  const sy=pos==='top'?pad+10:pos==='center'?(ch-totalH)/2:ch-pad-totalH;
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.strokeStyle='rgba(245,240,232,.5)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(cw*.2,sy-14); ctx.lineTo(cw*.8,sy-14); ctx.stroke();
+
+  if(labelText){
+    ctx.font='700 '+labelFontSize+'px \'Barlow Condensed\',sans-serif';
+    const lw=ctx.measureText(labelText.toUpperCase()).width;
+    const lpad=labelFontSize*.5;
+    ctx.fillStyle=labelColor;
+    roundRect(ctx,cw/2-lw/2-lpad,sy,lw+lpad*2,labelFontSize*1.4,3); ctx.fill();
+    ctx.fillStyle='white';
+    ctx.fillText(labelText.toUpperCase(),cw/2,sy+labelFontSize*.18);
+  }
+
+  const titleY=sy+labelH;
+  ctx.font='italic '+fw+' '+fs+'px \'Playfair Display\',serif';
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.shadowColor='rgba(0,0,0,.3)'; ctx.shadowBlur=6;
+
+  const prefixText=(document.getElementById('prefixText').value||'').trim();
+  const prefixColor=document.getElementById('prefixColor').value||'#f5e642';
+
+  if(prefixText){
+    lines.forEach((line,i)=>{
+      const lineY=titleY+i*lh;
+      if(i===0){
+        const fullW=ctx.measureText(prefixText+' '+line).width;
+        const px=cw/2-fullW/2;
+        ctx.textAlign='left';
+        ctx.fillStyle=prefixColor; ctx.fillText(prefixText+' ',px,lineY);
+        const ax=px+ctx.measureText(prefixText+' ').width;
+        ctx.fillStyle=textColor; ctx.fillText(line,ax,lineY);
+      } else {
+        ctx.textAlign='center'; ctx.fillStyle=textColor; ctx.fillText(line,cw/2,lineY);
+      }
+    });
+  } else {
+    drawTextBlock(ctx,lines,lh,cw/2,titleY,'center',fs,12);
+  }
+  ctx.shadowBlur=0;
+  if(sub){ctx.font='400 '+ss+'px \'Source Sans 3\',sans-serif';ctx.fillStyle='rgba(245,230,190,.9)';ctx.fillText(sub,cw/2,titleY+lines.length*lh+8);}
+  ctx.beginPath(); ctx.moveTo(cw*.2,titleY+totalH-labelH+10); ctx.lineTo(cw*.8,titleY+totalH-labelH+10); ctx.stroke();
+}
+
+function wrapText(ctx,text,maxWidth){
+  const lines=[];
+  for(const para of text.split('\n')){
+    const words=para.split(' ');let line='';
+    for(const word of words){const test=line+(line?' ':'')+word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}
+    if(line)lines.push(line);
+  }
+  return lines;
+}
+
+function drawTextBlock(ctx, lines, lineH, startX, startY, align, fontSize, overlayPad) {
+  if (textOverlayColor !== 'none') {
+    const opacity = parseInt(document.getElementById('overlayOpacity').value) / 100;
+    const rgb = hexToRgb(textOverlayColor);
+    const maxLineW = Math.max(...lines.map(l => ctx.measureText(l).width));
+    const blockW = maxLineW + overlayPad*2;
+    const blockH = lines.length * lineH + overlayPad*1.2;
+    let bx;
+    if (align==='center') bx = startX - blockW/2;
+    else bx = startX - overlayPad;
+    ctx.fillStyle = `rgba(${rgb},${opacity})`;
+    roundRect(ctx, bx, startY - overlayPad*0.6, blockW, blockH, 4);
+    ctx.fill();
+  }
+  ctx.fillStyle = textColor;
+  lines.forEach((l,i) => ctx.fillText(l, startX, startY + i*lineH));
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+}
+
+function drawLogo(cw,ch,pad){
+  const pos=document.getElementById('logoPos').value, sz=parseInt(document.getElementById('logoSize').value);
+  const isFlat=currentLogoVar.includes('flat');
+  const lh=Math.round(cw*(.07+sz*.015)), lw=isFlat?Math.round(lh*(110/119)):lh;
+  let lx,ly;
+  if(pos==='topleft'){lx=pad;ly=pad;}
+  else if(pos==='topright'){lx=cw-pad-lw;ly=pad;}
+  else if(pos==='topcenter'){lx=(cw-lw)/2;ly=pad;}
+  else{lx=(cw-lw)/2;ly=ch-pad-lh;}
+  const img=LOGOS[currentLogoVar];
+  if(img.complete&&img.naturalWidth)ctx.drawImage(img,lx,ly,lw,lh);
+}
+
+function getFontWeight(){ return textWeight==='bold'?'800':'400'; }
+
+function hexToRgb(hex) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `${r},${g},${b}`;
+}
+
+function fitImageToCanvas() {
+  if (!currentImage) return;
+  imgScale = Math.max(canvasW/currentImage.width, canvasH/currentImage.height);
+  imgX = (canvasW - currentImage.width*imgScale)/2;
+  imgY = (canvasH - currentImage.height*imgScale)/2;
+  updateZoomSlider();
+}
+
+function clampImage() {
+  if (!currentImage) return;
+  const sw = currentImage.width * imgScale;
+  const sh = currentImage.height * imgScale;
+  // Only clamp if image is significantly larger than canvas (> 2px overlap)
+  // This allows dragging when image is at fill-scale
+  if (sw > canvasW + 2) {
+    imgX = Math.min(0, Math.max(canvasW - sw, imgX));
+  }
+  if (sh > canvasH + 2) {
+    imgY = Math.min(0, Math.max(canvasH - sh, imgY));
+  }
+}
+
+function getFillScale() {
+  // absolute minimum: image is at least 20% of canvas size
+  if (!currentImage) return 1;
+  return Math.min(canvasW/currentImage.width, canvasH/currentImage.height) * 0.2;
+}
+
+function getMinScale() {
+  if (!currentImage) return 1;
+  return Math.max(canvasW/currentImage.width, canvasH/currentImage.height);
+}
+
+function updateZoomSlider() {
+  if (!currentImage) return;
+  const minScale = getMinScale();
+  const pct = Math.min(300, Math.max(1, Math.round((imgScale/minScale)*100)));
+  document.getElementById('zoomSlider').value = pct;
+  document.getElementById('zoomPct').textContent = pct+'%';
+}
+
+function setZoomFromSlider(val) {
+  if (!currentImage) return;
+  const v = parseInt(val);
+  let newScale;
+  if (v >= 100) {
+    // 100-300 = fill mode (zoom in)
+    newScale = (v/100) * getMinScale();
+  } else {
+    // 1-99 = zoom out mode (letterbox)
+    newScale = getFillScale() + (v/100) * (getMinScale() - getFillScale());
+  }
+  const cx=canvasW/2, cy=canvasH/2;
+  imgX = cx-(cx-imgX)*(newScale/imgScale);
+  imgY = cy-(cy-imgY)*(newScale/imgScale);
+  imgScale = newScale; clampImage();
+  document.getElementById('zoomPct').textContent = v+'%';
+  renderPreview();
+}
+
+function resetCrop() { fitImageToCanvas(); txtX=null; txtY=null; renderPreview(); }
+
+function onImageLoaded() {
+  fitImageToCanvas();
+  canvasWrap.classList.remove('no-image');
+  cropHint.classList.add('visible');
+  document.getElementById('cropControls').style.display = 'flex';
+  renderPreview(true); // immediate — no debounce for image load
+}
+
+function fetchImageUrl() {
+  const url = document.getElementById('imgUrl').value.trim();
+  const errEl = document.getElementById('urlError');
+  errEl.style.display = 'none';
+  if (!url) return;
+
+  errEl.style.display = 'block';
+  errEl.style.color = '#888';
+  errEl.textContent = 'Hentar bilde…';
+
+  // Strategy 1: no crossOrigin at all (works for same-domain or permissive CDNs)
+  // This allows canvas preview but toDataURL will throw if cross-origin
+  const tryLoad = (src, corsMode) => new Promise((resolve, reject) => {
+    const img = new Image();
+    if (corsMode) img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => reject();
+    img.src = src;
+  });
+
+  // Try CORS first (allows export), fall back to no-CORS (preview only)
+  tryLoad(url, true)
+    .then(img => {
+      currentImage = img;
+      errEl.style.display = 'none';
+      onImageLoaded();
+    })
+    .catch(() => tryLoad(url, false))
+    .then(img => {
+      if (!currentImage) {
+        currentImage = img;
+        // Mark image as tainted - download will use toBlob workaround
+        currentImage._tainted = true;
+        errEl.style.display = 'block';
+        errEl.style.color = '#888';
+        errEl.textContent = '✓ Bilde lasta. Tips: last opp frå PC for best kvalitet ved eksport.';
+        onImageLoaded();
+      }
+    })
+    .catch(() => {
+      // Last resort: try with a cache-busting parameter
+      tryLoad(url + (url.includes('?') ? '&' : '?') + '_cb=' + Date.now(), false)
+        .then(img => {
+          currentImage = img;
+          currentImage._tainted = true;
+          errEl.style.display = 'block';
+          errEl.style.color = '#888';
+          errEl.textContent = '✓ Bilde lasta.';
+          onImageLoaded();
+        })
+        .catch(() => {
+          errEl.style.display = 'block';
+          errEl.style.color = '#c0392b';
+          errEl.textContent = 'Kunne ikkje laste biletet. Prøv å laste opp biletet frå PC i staden.';
+        });
+    });
+}
+
+function saveToHistory() {
+  const thumb = canvas.toDataURL('image/jpeg', 0.5);
+  // Also save the current image as dataURL so we can restore it
+  let imgData = null;
+  if (currentImage) {
+    try {
+      const tmpCanvas = document.createElement('canvas');
+      tmpCanvas.width = currentImage.width;
+      tmpCanvas.height = currentImage.height;
+      tmpCanvas.getContext('2d').drawImage(currentImage, 0, 0);
+      imgData = tmpCanvas.toDataURL('image/jpeg', 0.8);
+    } catch(e) { imgData = null; } // CORS-blocked images can't be exported
+  }
+  const entry = { thumb, imgData, settings: getCurrentSettings(), ts: Date.now() };
+  let hist = [];
+  try { hist = JSON.parse(store.get('fjt-thumb-history')||'[]'); } catch(e){}
+  hist.unshift(entry);
+  store.set('fjt-thumb-history', JSON.stringify(hist.slice(0,12)));
+  renderHistoryGrid();
+}
+
+function renderHistoryGrid() {
+  let hist = [];
+  try { hist = JSON.parse(store.get('fjt-thumb-history')||'[]'); } catch(e){}
+  const grid = document.getElementById('historyGrid');
+  const empty = document.getElementById('historyEmpty');
+  [...grid.children].forEach(c=>{ if(c!==empty) c.remove(); });
+  if (!hist.length) { empty.style.display='block'; return; }
+  empty.style.display='none';
+  hist.forEach(entry => {
+    const d = document.createElement('div');
+    d.className = 'hist-thumb';
+    const date = new Date(entry.ts);
+    const timeStr = date.toLocaleDateString('no-NO',{day:'2-digit',month:'2-digit'})+' '+date.toLocaleTimeString('no-NO',{hour:'2-digit',minute:'2-digit'});
+    const title = (entry.settings&&entry.settings.title)||'Utan tittel';
+    d.innerHTML = `<img src="${entry.thumb}" alt=""><div class="hist-load">Bruk stil</div><div class="hist-meta">${title} · ${timeStr}</div>`;
+    d.addEventListener('click', () => {
+      applySettings(entry.settings);
+      // Restore the image if we have it saved
+      if (entry.imgData) {
+        const img = new Image();
+        img.onload = () => { currentImage = img; onImageLoaded(); };
+        img.src = entry.imgData;
+      }
+      closeHistory();
+    });
+    grid.appendChild(d);
+  });
+}
+
+function toggleHistory() {
+  const p = document.getElementById('historyPanel');
+  if(p.style.display==='none'){ renderHistoryGrid(); p.style.display='block'; }
+  else closeHistory();
+}
+
+function closeHistory() { document.getElementById('historyPanel').style.display='none'; }
+
+function downloadImage(){
+  saveToHistory();
+  const filename = 'thumbnail-fjt-'+currentMode+'-'+currentFormat.label.replace(':','x')+'.png';
+  try {
+    const a = document.createElement('a');
+    a.download = filename;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  } catch(e) {
+    // Canvas is tainted (cross-origin image) - offer to re-render without the image
+    if (confirm('Biletet er lasta frå ekstern URL og kan ikkje eksporterast direkte.\n\nVil du laste opp biletet frå PC for å eksportere i full kvalitet?')) {
+      document.getElementById('fileInput').click();
+    }
+  }
+}
+
+function copyToClipboard(){
+  canvas.toBlob(async b=>{
+    try{
+      await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);
+      saveToHistory();
+      const btn=document.getElementById('copyBtn')||document.querySelector('.btn-secondary'),orig=btn.textContent;
+      btn.textContent='✓ Kopiert!'; setTimeout(()=>btn.textContent=orig,2000);
+    }catch(e){alert('Kopier støttast ikkje i denne nettlesaren.');}
+  });
+}
+
+function applyAccent(mode) {
+  const a = ACCENTS[mode];
+  document.documentElement.style.setProperty('--acc', a.main);
+  document.documentElement.style.setProperty('--acc-soft', a.soft);
+}
+
+function getCurrentSettings() {
+  return {
+    mode: currentMode,
+    title: document.getElementById('titleText').value,
+    subtitle: document.getElementById('subtitleText').value,
+    labelText: document.getElementById('labelText').value,
+    labelColor: document.getElementById('labelColor').value,
+    prefixText: document.getElementById('prefixText').value,
+    prefixColor: document.getElementById('prefixColor').value,
+    showAccentLine: document.getElementById('showAccentLine').checked,
+    textBlockOpacity: textBlockOpacity,
+    txtX, txtY,
+    fontSize: document.getElementById('fontSize').value,
+    textPos: document.getElementById('textPos').value,
+    textWeight, textColor, textOverlayColor,
+    overlayOpacity: document.getElementById('overlayOpacity').value,
+    bgMode, bgColor,
+    blurAmount: document.getElementById('blurAmount').value,
+    format: currentFormat,
+    logoVar: currentLogoVar,
+    logoPos: document.getElementById('logoPos').value,
+    logoSize: document.getElementById('logoSize').value,
+    showLogo: document.getElementById('showLogo').checked,
+    colorBg: document.getElementById('colorBg').checked,
+    grayscale: document.getElementById('grayscale').checked,
+    style: currentStyle,
+  };
+}
+
+function applySettings(s) {
+  if (!s) return;
+
+  function setVal(id, val) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.type === 'checkbox') el.checked = !!val;
+    else el.value = (val != null) ? val : '';
+  }
+  function setText(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  }
+
+  setMode(s.mode || 'nyheit');
+
+  setVal('titleText', s.title || '');
+  setVal('subtitleText', s.subtitle || '');
+  setVal('labelText', s.labelText || '');
+  setVal('labelColor', s.labelColor || '#d42b2b');
+  setVal('prefixText', s.prefixText || '');
+  setVal('prefixColor', s.prefixColor || '#f5e642');
+  setVal('fontSize', s.fontSize || 3);
+  setText('fsVal', s.fontSize || 3);
+  setVal('textPos', s.textPos || 'bottom');
+
+  textWeight = s.textWeight || 'bold';
+  document.querySelectorAll('.weight-btn').forEach(b => b.classList.remove('active'));
+  const activeWeightBtn = document.getElementById(textWeight === 'bold' ? 'wBold' : 'wNormal');
+  if (activeWeightBtn) activeWeightBtn.classList.add('active');
+
+  textColor = s.textColor || '#ffffff';
+  setVal('textColorPicker', textColor);
+  document.querySelectorAll('.swatch').forEach(sw => {
+    sw.classList.toggle('active', sw.style.background === textColor ||
+      sw.getAttribute('onclick')?.includes(textColor));
+  });
+
+  setVal('showAccentLine', s.showAccentLine || false);
+
+  textBlockOpacity = (s.textBlockOpacity != null) ? s.textBlockOpacity : 1.0;
+  setVal('textBlockOpacity', Math.round(textBlockOpacity * 100));
+  setText('tboVal', Math.round(textBlockOpacity * 100) + '%');
+
+  txtX = s.txtX || null;
+  txtY = s.txtY || null;
+
+  textOverlayColor = s.textOverlayColor || 'none';
+  setVal('overlayColorPicker', textOverlayColor === 'none' ? '#000000' : textOverlayColor);
+  setVal('overlayOpacity', s.overlayOpacity || 80);
+  setText('ovOpVal', (s.overlayOpacity || 80) + '%');
+  const opWrap = document.getElementById('overlayOpacityWrap');
+  if (opWrap) opWrap.style.display = textOverlayColor === 'none' ? 'none' : 'flex';
+  document.querySelectorAll('.ov-swatch').forEach(sw => {
+    const swColor = sw.classList.contains('none-swatch') ? 'none'
+      : (sw.getAttribute('onclick')?.match(/'([^']+)'/)?.[1] || '');
+    sw.classList.toggle('active', swColor === textOverlayColor);
+  });
+
+  bgMode = s.bgMode || 'color';
+  bgColor = s.bgColor || '#1a1a1a';
+  setVal('bgColorPicker', bgColor);
+  setVal('blurAmount', s.blurAmount || 18);
+  setText('blurVal', s.blurAmount || 18);
+  const bgModeColorBtn = document.getElementById('bgModeColor');
+  const bgModeBlurBtn = document.getElementById('bgModeBlur');
+  const bgColorRow = document.getElementById('bgColorRow');
+  const bgBlurRow = document.getElementById('bgBlurRow');
+  if (bgModeColorBtn) bgModeColorBtn.classList.toggle('active', bgMode === 'color');
+  if (bgModeBlurBtn) bgModeBlurBtn.classList.toggle('active', bgMode === 'blur');
+  if (bgColorRow) bgColorRow.style.display = bgMode === 'color' ? 'flex' : 'none';
+  if (bgBlurRow) bgBlurRow.style.display = bgMode === 'blur' ? 'block' : 'none';
+  setVal('colorBg', s.colorBg || false);
+  setVal('grayscale', s.grayscale || false);
+
+  if (s.format) {
+    currentFormat = s.format;
+    const base = 600;
+    if (s.format.w >= s.format.h) { canvasW = base; canvasH = Math.round(base * s.format.h / s.format.w); }
+    else { canvasH = base; canvasW = Math.round(base * s.format.w / s.format.h); }
+    canvas.width = canvasW; canvas.height = canvasH;
+    setText('formatInfo', s.format.label + ' — ' + canvasW + ' × ' + canvasH + ' px');
+    document.querySelectorAll('.pill').forEach(p => {
+      p.classList.toggle('active', p.textContent.trim().startsWith(s.format.label));
+    });
+  }
+
+  currentLogoVar = s.logoVar || 'pos_sirkel';
+  document.querySelectorAll('.logo-var').forEach(lv => {
+    lv.classList.toggle('active', (lv.getAttribute('onclick') || '').includes("'" + currentLogoVar + "'"));
+  });
+  setVal('logoPos', s.logoPos || 'topcenter');
+  setVal('logoSize', s.logoSize || 3);
+  setText('lsVal', s.logoSize || 3);
+  setVal('showLogo', s.showLogo !== false);
+  const logoOpts = document.getElementById('logoOptions');
+  if (logoOpts) logoOpts.style.opacity = s.showLogo !== false ? '1' : '0.35';
+
+  currentStyle = s.style || 'serif';
+  document.querySelectorAll('.style-opt').forEach(o => o.classList.remove('active'));
+
+  document.querySelectorAll('.label-preset').forEach(b => {
+    const presetVal = b.getAttribute('onclick')?.match(/'([^']*)'/)?.[1] || '';
+    b.classList.toggle('active', presetVal === (s.labelText || ''));
+  });
+
+  renderPreview(true); // immediate render
+}
+
+function toggleEmojiPicker() {
+  const existing = document.getElementById('emojiPicker');
+  if (existing) { existing.remove(); return; }
+
+  const EMOJI_CATS = {
+    '😀 Uttrykk': ['😀','😁','😂','🤣','😃','😄','😅','😆','😎','🤩','😍','🥰','😘','🤔','😐','😑','😶','🙄','😏','😒','😞','😔','😟','😕','🙁','😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤯','😳','🥵','🥶','😱','😨','😰','😥','😓','🤗','🤭','🤫','🤥','😶','😇','🥳','🤠','🤡','🤢','🤮','🤧','🥴','😵','💫','💀','☠️','👻','💩','🤖'],
+    '👍 Handlingar': ['👋','🤚','🖐️','✋','🤙','💪','🦾','🖕','✌️','🤞','🤟','🤘','👌','🤌','🤏','👈','👉','👆','👇','☝️','👍','👎','✊','👊','🤛','🤜','👏','🙌','🤲','🤝','🙏'],
+    '❤️ Symbol': ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','💟','☮️','✝️','☯️','🔥','⚡','💥','⭐','🌟','✨','💫','🎯','🏆','🥇','🎖️','🏅','🎗️','🎪','🎨','🎭','🎬','🎤','🎵','🎶','🎷','🎸','🎹','🎺','🎻','🥁'],
+    '🌍 Natur': ['🌍','🌎','🌏','🗺️','🧭','🌋','⛰️','🏔️','🗻','🏕️','🏖️','🏜️','🏝️','🏞️','🌊','🌬️','🌀','🌈','☀️','🌤️','⛅','🌥️','☁️','🌦️','🌧️','⛈️','🌩️','🌨️','❄️','☃️','⛄','🌱','🌿','🍀','🍁','🌸','🌺','🌻','🌹','🌷','🍄','🐟','🐠','🦈','🦑','🐙','🦋','🐝','🌾','🐄','🐖','🐓','🦊','🐺','🐻','🦁','🐯'],
+    '🏙️ Stad': ['🏠','🏡','🏢','🏣','🏤','🏥','🏦','🏧','🏨','🏩','🏪','🏫','🏬','🏭','🏯','🏰','🗼','🗽','⛪','🕌','🕍','⛩️','🕋','⛲','⛺','🌁','🌃','🏙️','🌄','🌅','🌆','🌇','🌉','🗺️','🏗️','🏚️','🏛️','🏘️','🚢','🚁','✈️','🚀','🛸','🚂','🚃','🚄','🚅','🚆','🚇','🚈','🚉','🚊','🚋','🚌','🚍','🚎','🚐','🚑','🚒','🚓','🚔','🚕','🚖','🚗','🚘'],
+    '📰 Media': ['📰','🗞️','📋','📊','📈','📉','📄','📃','📑','📜','📝','✏️','🖊️','🖋️','📷','📸','📹','🎥','📽️','🎞️','📞','☎️','📟','📠','📺','📻','🎙️','🎚️','🎛️','🧭','⏱️','⏰','🔍','🔎','💡','🔦','📡','🔭','📡','🔒','🔓','🔑','🗝️','🔨','⚒️','🛠️','⛏️','🔧','🔩','⚙️','🗜️','🔗','📎','🖇️'],
+    '🇳🇴 Norsk': ['🇳🇴','⛵','🎣','🦌','🦈','🐋','🌊','⛰️','🏔️','🏒','⛷️','🎿','🏔️','🧊','❄️','🌨️','🌲','🌳','🐺','🦊','🐻','🦅','🦆','🐟','🦀','🦞','🦐','🐠','🌾','🐄','🐑','🐐','🐖'],
+    '✅ Status': ['✅','❌','⚠️','🚨','🆘','🆒','🆕','🆓','🔴','🟠','🟡','🟢','🔵','🟣','⚫','⚪','🔶','🔷','🔸','🔹','🔺','🔻','💠','🔘','🔲','🔳','▪️','▫️','◾','◽','◼️','◻️','🟥','🟧','🟨','🟩','🟦','🟪','⬛','⬜'],
+  };
+
+  const picker = document.createElement('div');
+  picker.id = 'emojiPicker';
+  picker.style.cssText = [
+    'background:white',
+    'border:1.5px solid #e0e0e0',
+    'border-radius:8px',
+    'box-shadow:0 4px 20px rgba(0,0,0,.15)',
+    'z-index:999',
+    'width:100%',
+    'margin-top:6px',
+    'overflow:hidden',
+    'font-family:Barlow,sans-serif',
+  ].join(';');
+
+  // Category tabs
+  const tabBar = document.createElement('div');
+  tabBar.style.cssText = 'display:flex;overflow-x:auto;border-bottom:1px solid #eee;padding:4px 6px 0;gap:2px;background:#fafafa;';
+
+  const grid = document.createElement('div');
+  grid.style.cssText = 'display:flex;flex-wrap:wrap;gap:2px;padding:8px;max-height:180px;overflow-y:auto;';
+
+  const cats = Object.keys(EMOJI_CATS);
+  let activeTab = cats[0];
+
+  function showCat(cat) {
+    activeTab = cat;
+    grid.innerHTML = '';
+    tabBar.querySelectorAll('.etab').forEach(t => {
+      t.style.background = t.dataset.cat === cat ? 'white' : 'transparent';
+      t.style.borderBottom = t.dataset.cat === cat ? '2px solid var(--acc,#d42b2b)' : '2px solid transparent';
+    });
+    EMOJI_CATS[cat].forEach(em => {
+      const b = document.createElement('button');
+      b.textContent = em;
+      b.title = em;
+      b.style.cssText = 'font-size:20px;border:none;background:none;cursor:pointer;padding:3px;border-radius:4px;line-height:1;width:32px;height:32px;display:flex;align-items:center;justify-content:center;';
+      b.addEventListener('mouseenter', () => b.style.background='#f0f0f0');
+      b.addEventListener('mouseleave', () => b.style.background='none');
+      b.addEventListener('click', () => {
+        const ta = document.getElementById('titleText');
+        const pos = ta.selectionStart || ta.value.length;
+        ta.value = ta.value.slice(0, pos) + em + ta.value.slice(ta.selectionEnd || pos);
+        ta.selectionStart = ta.selectionEnd = pos + em.length;
+        ta.focus();
+        renderPreview(true);
+      });
+      grid.appendChild(b);
+    });
+  }
+
+  cats.forEach(cat => {
+    const tab = document.createElement('button');
+    tab.className = 'etab';
+    tab.dataset.cat = cat;
+    tab.textContent = cat.split(' ')[0]; // just the emoji part
+    tab.title = cat.split(' ').slice(1).join(' ');
+    tab.style.cssText = 'border:none;background:transparent;cursor:pointer;font-size:16px;padding:4px 6px;border-radius:4px 4px 0 0;border-bottom:2px solid transparent;flex-shrink:0;';
+    tab.addEventListener('click', () => showCat(cat));
+    tabBar.appendChild(tab);
+  });
+
+  picker.appendChild(tabBar);
+  picker.appendChild(grid);
+
+  // Insert after the emoji-area div
+  const emojiArea = document.getElementById('emojiToggleBtn').closest('.emoji-wrap');
+  emojiArea.insertAdjacentElement('afterend', picker);
+  showCat(cats[0]);
+
+  // Close on outside click
+  setTimeout(() => {
+    document.addEventListener('click', function h(e) {
+      if (!picker.contains(e.target) && e.target.id !== 'emojiToggleBtn') {
+        picker.remove();
+        document.removeEventListener('click', h);
+      }
+    });
+  }, 0);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// ── DRAG / ZOOM ──
+let _sr = 1; // canvas-to-screen scale ratio, cached per drag
+
+canvasWrap.addEventListener('mousedown', e => {
+  if (e.button !== 0) return;
+  const rect = canvasWrap.getBoundingClientRect();
+  _sr = canvasW / rect.width;
+  dragStartX = e.clientX;
+  dragStartY = e.clientY;
+  isDragging = true;
+  shiftDrag = e.shiftKey;
+  e.preventDefault();
+});
+
+window.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  const dx = (e.clientX - dragStartX) * _sr;
+  const dy = (e.clientY - dragStartY) * _sr;
+  if (shiftDrag) {
+    txtX = (txtX ?? canvasW / 2) + dx;
+    txtY = (txtY ?? canvasH / 2) + dy;
+  } else {
+    imgX += dx;
+    imgY += dy;
+    clampImage();
+  }
+  dragStartX = e.clientX;
+  dragStartY = e.clientY;
+  renderPreview();
+});
+
+window.addEventListener('mouseup', () => { isDragging = false; });
+
+// Wheel zoom — single document listener, gated by mouseenter/leave
+let _mouseOverCanvas = false;
+canvasWrap.addEventListener('mouseenter', () => { _mouseOverCanvas = true; });
+canvasWrap.addEventListener('mouseleave', () => { _mouseOverCanvas = false; });
+
+// Smooth wheel zoom with momentum
+let _zoomRaf = null;
+let _zoomAcc = 0;
+
+function _doZoom() {
+  const factor = _zoomAcc < 0 ? 1 + Math.min(0.06, -_zoomAcc * 0.0004) : 1 - Math.min(0.06, _zoomAcc * 0.0004);
+  const minScale = getMinScale();
+  const maxScale = getFillScale() * 8;
+  imgScale = Math.max(minScale, Math.min(imgScale * factor, maxScale));
+  clampImage(); updateZoomSlider(); renderPreview();
+  _zoomAcc *= 0.75;
+  if (Math.abs(_zoomAcc) > 1) {
+    _zoomRaf = requestAnimationFrame(_doZoom);
+  } else {
+    _zoomAcc = 0; _zoomRaf = null;
+  }
+}
+
+document.addEventListener('wheel', e => {
+  if (!_mouseOverCanvas) return;
+  e.preventDefault();
+  _zoomAcc += e.deltaY;
+  if (!_zoomRaf) _zoomRaf = requestAnimationFrame(_doZoom);
+}, { passive: false });
+
+canvasWrap.addEventListener('dblclick', () => { txtX = null; txtY = null; renderPreview(); });
+
+let lastTouchDist = null;
+canvasWrap.addEventListener('touchstart', e => {
+  if(e.touches.length === 1) {
+    dragStartX = e.touches[0].clientX; dragStartY = e.touches[0].clientY;
+    imgStartX = imgX; imgStartY = imgY; isDragging = true;
+  } else if(e.touches.length === 2) {
+    const dx = e.touches[0].clientX - e.touches[1].clientX;
+    const dy = e.touches[0].clientY - e.touches[1].clientY;
+    lastTouchDist = Math.hypot(dx,dy);
+  }
+  e.preventDefault();
+}, { passive: false });
+
+canvasWrap.addEventListener('touchmove', e => {
+  if(e.touches.length === 1 && isDragging) {
+    imgX = imgStartX + (e.touches[0].clientX - dragStartX);
+    imgY = imgStartY + (e.touches[0].clientY - dragStartY);
+    clampImage(); renderPreview();
+  } else if(e.touches.length === 2 && lastTouchDist) {
+    const dx = e.touches[0].clientX - e.touches[1].clientX;
+    const dy = e.touches[0].clientY - e.touches[1].clientY;
+    const dist = Math.hypot(dx,dy);
+    imgScale = Math.max(getMinScale(), imgScale * (dist/lastTouchDist));
+    lastTouchDist = dist; clampImage(); updateZoomSlider(); renderPreview();
+  }
+  e.preventDefault();
+}, { passive: false });
+
+canvasWrap.addEventListener('touchend', () => { isDragging = false; lastTouchDist = null; });
+
+
+// ── UI FUNCTIONS ──
+
+const dz = document.getElementById('dropZone');
+dz.addEventListener('dragover', e=>{e.preventDefault(); dz.style.borderColor='var(--acc)';});
+dz.addEventListener('dragleave', ()=>{dz.style.borderColor='';});
+dz.addEventListener('drop', e=>{
+  e.preventDefault(); dz.style.borderColor='';
+  const f = e.dataTransfer.files[0];
+  if(f && f.type.startsWith('image/')) handleFile(f);
+});
+
+function handleFile(file) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = e => {
+    const img2 = new Image();
+    img2.onload = () => {
+      currentImage = img2;
+      onImageLoaded();
+      const st = document.getElementById('uploadStatus');
+      if(st) st.textContent = '✓ ' + file.name;
+      document.getElementById('dropZone').classList.add('has-img');
+    };
+    img2.src = e.target.result;
+  };
+  r.readAsDataURL(file);
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  const a = ACCENTS[mode];
+  document.documentElement.style.setProperty('--acc', a.main);
+  document.documentElement.style.setProperty('--acc-soft', a.soft);
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  const mb = document.getElementById('btn-' + mode);
+  if(mb) mb.classList.add('active');
+  document.getElementById('sidePanel').className = 'sidebar ' + mode;
+  document.querySelectorAll('.feature-only-block').forEach(el => {
+    el.style.display = mode === 'feature' ? 'block' : 'none';
+  });
+  renderPreview(true);
+}
+
+function setLabelPreset(val, btn) {
+  document.querySelectorAll('.chips .chip').forEach(b => b.classList.remove('acc-active','active'));
+  if(btn) btn.classList.add('acc-active');
+  document.getElementById('labelText').value = val;
+  renderPreview(true);
+}
+
+function setWeight(w, btn) {
+  textWeight = w;
+  document.querySelectorAll('#wBold,#wNormal').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderPreview(true);
+}
+
+function setFormat(w, h, label, btn) {
+  document.querySelectorAll('.fmt-pill').forEach(p => p.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  currentFormat = {w, h, label};
+  const base = 1600;
+  if(w >= h) { canvasW = base; canvasH = Math.round(base*h/w); }
+  else { canvasH = base; canvasW = Math.round(base*w/h); }
+  canvas.width = canvasW; canvas.height = canvasH;
+  document.getElementById('formatInfo').textContent = label + ' — ' + canvasW + ' × ' + canvasH + ' px';
+  fitImageToCanvas(); renderPreview(true);
+}
+
+function setLogoVar(v, el) {
+  document.querySelectorAll('.logo-grid .lv').forEach(e => e.classList.remove('active'));
+  el.classList.add('active');
+  currentLogoVar = v;
+  renderPreview(true);
+}
+
+function toggleLogoOpts(cb) {
+  document.getElementById('logoOptions').style.opacity = cb.checked ? '1' : '0.35';
+  renderPreview(true);
+}
+
+function setStyle(s, btn) {
+  document.querySelectorAll('.adv-body .lv').forEach(o => o.classList.remove('active'));
+  btn.classList.add('active');
+  currentStyle = s;
+  renderPreview(true);
+}
+
+function setTextColor(color, el) {
+  textColor = color;
+  document.getElementById('textColorPicker').value = color;
+  document.querySelectorAll('.chips .chip').forEach(s => {
+    if(s.onclick && s.onclick.toString().includes('setTextColor')) s.classList.remove('active');
+  });
+  if(el) el.classList.add('active');
+  renderPreview(true);
+}
+
+function setTextColorFromPicker(color) {
+  textColor = color;
+  renderPreview(true);
+}
+
+function setTextOverlay(color, el) {
+  textOverlayColor = color;
+  const wrap = document.getElementById('overlayOpacityWrap');
+  if(wrap) wrap.style.display = color === 'none' ? 'none' : 'flex';
+  if(color !== 'none') {
+    document.getElementById('overlayColorPicker').value = color;
+    const prev = document.getElementById('overlayColorPreview');
+    if(prev) { prev.style.background = color; prev.style.border = 'none'; }
+  }
+  renderPreview(true);
+}
+
+function setTextOverlayFromPicker(color) { setTextOverlay(color, null); }
+
+function clearOverlay() {
+  textOverlayColor = 'none';
+  const prev = document.getElementById('overlayColorPreview');
+  if(prev) { prev.style.background = 'transparent'; prev.style.border = '1px dashed #ccc'; }
+  document.getElementById('overlayOpacityWrap').style.display = 'none';
+  renderPreview(true);
+}
+
+function setBgMode(mode, btn) {
+  bgMode = mode;
+  document.querySelectorAll('#bgModeColor,#bgModeBlur').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.getElementById('bgColorRow').style.display = mode === 'color' ? 'flex' : 'none';
+  document.getElementById('bgBlurRow').style.display = mode === 'blur' ? 'block' : 'none';
+  renderPreview(true);
+}
+
+function setBgColor(color, el) { bgColor = color; renderPreview(true); }
+function setBgColorFromPicker(color) { bgColor = color; renderPreview(true); }
+
+const COLOR_PALETTES = {
+  overlay: {
+    colors: ['#000000','#1a1a2e','#d42b2b','#8b0000','#3a5ba7','#1a4a1a','#b8882a','#4a0a6a','#ffffff','#2d3436'],
+    onSelect: (color) => { setTextOverlay(color, null); }
+  },
+  prefix: {
+    colors: ['#f5e642','#ffffff','#ff6b6b','#7ed6a7','#3a5ba7','#ff9f43','#ee5a24','#111111'],
+    onSelect: (color) => {
+      document.getElementById('prefixColor').value = color;
+      const btn = document.getElementById('prefixColorBtn');
+      if(btn) btn.style.background = color;
+      renderPreview(true);
+    }
+  }
+};
+
+let _cp = null;
+function openColorPicker(type, btn) {
+  if(_cp) { _cp.remove(); _cp = null; return; }
+  const pal = COLOR_PALETTES[type];
+  if(!pal) return;
+  const popup = document.createElement('div');
+  popup.className = 'cpopup'; _cp = popup;
+  const rect = btn.getBoundingClientRect();
+  popup.style.top = (rect.bottom+6)+'px';
+  popup.style.left = Math.max(8,rect.left)+'px';
+  const grid = document.createElement('div'); grid.className = 'cpopup-grid';
+  pal.colors.forEach(color => {
+    const sw = document.createElement('div'); sw.className = 'cpsw';
+    sw.style.background = color;
+    if(['#ffffff','#f5e642'].includes(color)) sw.style.border = '2px solid #ddd';
+    sw.addEventListener('click', () => { pal.onSelect(color); popup.remove(); _cp = null; });
+    grid.appendChild(sw);
+  });
+  popup.appendChild(grid);
+  const foot = document.createElement('div'); foot.className = 'cpfoot';
+  const lbl = document.createElement('label'); lbl.textContent = 'Eiga farge';
+  const inp = document.createElement('input'); inp.type = 'color'; inp.value = pal.colors[0];
+  inp.style.cssText = 'width:30px;height:30px;border:none;padding:1px;cursor:pointer;border-radius:6px;';
+  inp.addEventListener('input', () => pal.onSelect(inp.value));
+  inp.addEventListener('change', () => { popup.remove(); _cp = null; });
+  foot.appendChild(lbl); foot.appendChild(inp);
+  popup.appendChild(foot);
+  // appended below after positioning
+  // Position within viewport
+  const margin = 8;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  let top = rect.bottom + 6, left = rect.left;
+  document.body.appendChild(popup);
+  const pr = popup.getBoundingClientRect();
+  if (left + pr.width > vw - margin) left = vw - pr.width - margin;
+  if (left < margin) left = margin;
+  if (top + pr.height > vh - margin) top = rect.top - pr.height - 6;
+  if (top < margin) top = margin;
+  popup.style.top = top + 'px';
+  popup.style.left = left + 'px';
+
+  setTimeout(() => {
+    document.addEventListener('click', function h(e) {
+      if(!popup.contains(e.target) && e.target !== btn) { popup.remove(); _cp=null; document.removeEventListener('click',h); }
+    });
+  }, 0);
+}
+
+
+let _rt = null;
+const _or = renderPreview;
+// ── CANVAS DRAG / ZOOM ──
+let dragStartX=0, dragStartY=0, isDragging=false, shiftDrag=false;
+
+
+window.renderPreview = function(immediate) {
+  if(immediate) { clearTimeout(_rt); _or(); return; }
+  clearTimeout(_rt); _rt = setTimeout(_or, 80);
+};
+
+
+
+setMode('nyheit');
+document.querySelector('.ov-swatch.none-swatch')?.classList.add('active');
+
+
+document.fonts.ready.then(() => { renderPreview(true); });
+
+
+
+</script>
+</body>
+</html>
